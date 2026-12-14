@@ -1065,8 +1065,10 @@ function wrapText(x,text,cx,y,maxW,lh){
 
 /* ---------- 비동기 초대/결과 링크 ----------
    답을 링크의 #i=코드 / #r=코드 부분에 담아 주고받아요.
-   전체 링크는 현재 페이지 주소(기존 해시 제거) 뒤에 그 조각을 붙여 자동으로 만듭니다.
+   전체 링크는 Muse 내부 주소가 아니라 아래 공개 주소를 기준으로 고정해 만듭니다.
+   Muse 안에서 플레이해도 초대/결과 링크는 항상 이 공개 주소로 생성돼요.
    코드만 붙여넣는 방식은 보조 수단으로 함께 지원해요. */
+var PUBLIC_BASE_URL = "https://muse.ai/s/yeonae-baelreonseu-minigeim-wxa6uxi2k6r6xo/c2tiWPv0F6tSR5PsuGBnE_frbpB2ivACgnAAUOlvy90";
 function encodePayload(obj){
   var s=btoa(unescape(encodeURIComponent(JSON.stringify(obj))));
   return s.replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
@@ -1113,8 +1115,7 @@ function shareOrCopy(title,text){
 
 function fullLink(kind,code){
   if(!code) return "";
-  var base=location.href.split("#")[0];
-  return base+"#"+kind+"="+code;
+  return PUBLIC_BASE_URL+"#"+kind+"="+code;
 }
 function refreshShareLinks(){
   [["invite","i",state.inviteCode],["result","r",state.resultCode]].forEach(function(row){
