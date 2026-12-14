@@ -21,7 +21,15 @@ export const PUBLIC_BASE_URL: string =
 export const APP_NAME = '선택 기록';
 export const DECK_SIZE = 12;
 export const PREDICTION_COUNT = 3;
-export const CONTENT_VERSION = 1;
+/** 새로 만드는 링크가 표기하는 콘텐츠 버전. */
+export const CONTENT_VERSION = 2;
+/**
+ * 디코딩을 허용하는 콘텐츠 버전. 구버전(v1) 링크를 거부하지 않기 위해
+ * CONTENT_VERSION을 올려도 이전 버전은 여기에 남긴다.
+ * 디코딩 결과 payload.contentVersion에는 링크에 적힌 실제 값이 들어간다.
+ */
+export const SUPPORTED_CONTENT_VERSIONS = [1, 2] as const;
+export type SupportedContentVersion = (typeof SUPPORTED_CONTENT_VERSIONS)[number];
 
 /** 기준 주소가 공개 주소인지 검증한다. 내부/로컬 주소면 false. */
 export function isPublicBaseUrl(url: string): boolean {

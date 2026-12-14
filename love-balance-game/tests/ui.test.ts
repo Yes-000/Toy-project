@@ -64,6 +64,8 @@ describe('UI smoke render', () => {
         pendingChoice: null,
         locked: false,
         onPick: () => undefined,
+        onReason: () => undefined,
+        onConfidence: () => undefined,
         onBack: () => undefined,
       }),
     );

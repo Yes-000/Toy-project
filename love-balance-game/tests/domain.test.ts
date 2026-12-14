@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { QUESTIONS_V1 } from '../src/content/questions.v1';
 import { DECK_QUOTA, buildDeck } from '../src/domain/deck';
-import type { Category, PlayerAnswers } from '../src/domain/question';
+import type { Category, PlayerAnswers, Question } from '../src/domain/question';
 import { buildPairResult, buildSoloResult, headlineFor } from '../src/domain/scoring';
 import { gameReducer, initialState, isComplete } from '../src/application/game-machine';
 import type { GameState } from '../src/application/game-machine';
@@ -61,6 +61,51 @@ describe('scoring', () => {
     expect(result.surprisingDiff).toBeDefined();
   });
 
+  it('이유/확신도에서 highlights를 뽑고 헤드라인에 실제 선택을 쓴다', () => {
+    const deck: Question[] = [0, 1, 2].map((i) => ({
+      id: `q-${i}`,
+      category: 'taste',
+      prompt: `질문 ${i}`,
+      optionA: `선택지A${i}`,
+      optionB: `선택지B${i}`,
+      descA: '',
+      descB: '',
+      reasons: ['이유0', '이유1', '이유2'],
+    }));
+    const host: PlayerAnswers = {
+      answers: [
+        // 같은 선택, 다른 이유
+        { questionId: 'q-0', choice: 'A', reason: 0 },
+        // 다른 선택, 같은 이유
+        { questionId: 'q-1', choice: 'A', reason: 1 },
+        // 확신(2)했는데 예측 빗나감
+        { questionId: 'q-2', choice: 'A', prediction: 'A', confidence: 2 },
+      ],
+    };
+    const guest: PlayerAnswers = {
+      answers: [
+        { questionId: 'q-0', choice: 'A', reason: 2 },
+        { questionId: 'q-1', choice: 'B', reason: 1 },
+        { questionId: 'q-2', choice: 'B', prediction: 'A', confidence: 0 },
+      ],
+    };
+    const result = buildPairResult(deck, host, guest);
+    expect(result.highlights.sameChoiceDiffReason?.question.id).toBe('q-0');
+    expect(result.highlights.sameChoiceDiffReason?.hostReasonText).toBe('이유0');
+    expect(result.highlights.sameChoiceDiffReason?.guestReasonText).toBe('이유2');
+    expect(result.highlights.diffChoiceSameReason?.question.id).toBe('q-1');
+    expect(result.highlights.confidentMiss?.question.id).toBe('q-2');
+    expect(result.highlights.confidentMiss?.hostConfidence).toBe(2);
+    expect(result.headline).toContain('선택지A0');
+  });
+
+  it('이유/확신도가 없으면 highlights는 비어 있다 (구링크)', () => {
+    const deck = buildDeck(QUESTIONS_V1, 42);
+    const result = buildPairResult(deck, answers('A', 'B'), answers('B', 'A'));
+    expect(result.highlights).toEqual({});
+    expect(result.headline).toContain('“');
+  });
+
   it('혼자 결과도 완결된다', () => {
     const deck = buildDeck(QUESTIONS_V1, 42);
     const result = buildSoloResult(deck, answers('A'));
@@ -77,8 +122,14 @@ describe('game machine', () => {
     });
     for (let i = 0; i < 12; i += 1) {
       state = gameReducer(state, { type: 'PICK', choice: 'A' });
+      if (state.screen === 'playing' && state.phase === 'reason') {
+        state = gameReducer(state, { type: 'PICK_REASON', reason: 0 });
+      }
       if (state.screen === 'playing' && state.phase === 'predict') {
         state = gameReducer(state, { type: 'PICK', choice: 'B' });
+      }
+      if (state.screen === 'playing' && state.phase === 'confidence') {
+        state = gameReducer(state, { type: 'PICK_CONFIDENCE', confidence: 2 });
       }
     }
     expect(isComplete(state)).toBe(true);
@@ -95,6 +146,9 @@ describe('game machine', () => {
     });
     for (let i = 0; i < 12; i += 1) {
       state = gameReducer(state, { type: 'PICK', choice: 'B' });
+      if (state.screen === 'playing' && state.phase === 'reason') {
+        state = gameReducer(state, { type: 'PICK_REASON', reason: null });
+      }
     }
     expect(isComplete(state)).toBe(true);
   });

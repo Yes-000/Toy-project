@@ -6,7 +6,7 @@ export interface Draft {
   readonly mode: 'solo' | 'host';
   readonly name: string;
   readonly deckIds: readonly string[];
-  readonly answers: readonly ({ choice: 'A' | 'B'; prediction?: 'A' | 'B' } | null)[];
+  readonly answers: readonly ({ choice: 'A' | 'B'; prediction?: 'A' | 'B'; reason?: number; confidence?: 0 | 1 | 2 } | null)[];
   readonly index: number;
 }
 

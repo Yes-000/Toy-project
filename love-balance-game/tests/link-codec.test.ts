@@ -4,7 +4,7 @@ import { QUESTIONS_V1 } from '../src/content/questions.v1';
 import { buildDeck } from '../src/domain/deck';
 import type { PlayerAnswers } from '../src/domain/question';
 import { decodePayload, encodePayload } from '../src/infrastructure/link-codec';
-import type { LinkPayload } from '../src/infrastructure/link-codec';
+import type { InvitePayload, LinkPayload } from '../src/infrastructure/link-codec';
 import { buildShareLink, parseHash } from '../src/infrastructure/share-link';
 
 function player(name: string, flip = false): PlayerAnswers {
@@ -19,7 +19,7 @@ function player(name: string, flip = false): PlayerAnswers {
   };
 }
 
-function invitePayload(): LinkPayload {
+function invitePayload(): InvitePayload {
   const deck = buildDeck(QUESTIONS_V1, 42);
   return {
     kind: 'invite',
@@ -45,7 +45,9 @@ describe('link codec', () => {
     const payload: LinkPayload = { ...invitePayload(), kind: 'result', guest: player('상대', true) };
     const decoded = decodePayload(encodePayload(payload), 'result');
     expect(decoded.ok).toBe(true);
-    if (decoded.ok) expect(decoded.payload.guest?.answers).toEqual(payload.guest?.answers);
+    if (decoded.ok && payload.kind === 'result') {
+      expect(decoded.payload.guest.answers).toEqual(payload.guest.answers);
+    }
   });
 
   it('잘린 링크는 오류로 처리한다', () => {

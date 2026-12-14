@@ -1,3 +1,4 @@
+/* 2도 인쇄 기록지 — 토큰 → 베이스 → 컴포넌트 → 화면 순서로 찍는다 */
 @import './tokens.css';
 @import './base.css';
 @import './components.css';

@@ -6,8 +6,8 @@ import type { Choice } from '../../domain/question';
 export function OverlapMark({ className = '' }: { readonly className?: string }) {
   return (
     <svg className={`overlap-mark ${className}`} viewBox="0 0 44 36" aria-hidden="true" focusable="false">
-      <rect x="2" y="2" width="26" height="26" rx="8" className="mark-a" />
-      <rect x="16" y="10" width="26" height="26" rx="8" className="mark-b" />
+      <rect x="2" y="2" width="26" height="26" rx="2" className="mark-a" />
+      <rect x="16" y="10" width="26" height="26" rx="2" className="mark-b" />
     </svg>
   );
 }
@@ -107,7 +107,7 @@ export function ProgressSegments({
   readonly index: number;
   readonly answers: readonly ({ readonly choice: Choice; readonly prediction?: Choice } | null)[];
   readonly pairMode: boolean;
-  readonly phase: 'answer' | 'predict';
+  readonly phase: 'answer' | 'reason' | 'predict' | 'confidence';
 }) {
   return (
     <div

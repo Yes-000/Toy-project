@@ -1,12 +1,21 @@
+/* 베이스: 기록지 괘선, 명조 제목, 모노 번호, 산세리프 본문 */
 * { box-sizing: border-box; }
 
 html { -webkit-text-size-adjust: 100%; }
 
 body {
   margin: 0;
-  background: var(--bg);
+  background-color: var(--bg);
+  /* 기록지 괘선 — 질감용 패턴(장식 그라데이션 아님) */
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 31px,
+    color-mix(in srgb, var(--text) 8%, transparent) 31px,
+    color-mix(in srgb, var(--text) 8%, transparent) 32px
+  );
   color: var(--text);
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Malgun Gothic', sans-serif;
+  font-family: var(--font-body);
   font-size: 16px;
   line-height: 1.55;
   word-break: keep-all;
@@ -15,37 +24,66 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+::selection { background: var(--highlight); color: var(--on-highlight); }
+
 button, input, textarea, select { font: inherit; }
 button { cursor: pointer; color: inherit; }
 button:disabled { cursor: not-allowed; opacity: 0.48; }
-button:focus-visible, input:focus-visible, a:focus-visible, summary:focus-visible {
-  outline: 3px solid var(--primary);
-  outline-offset: 2px;
+/* 어떤 잉크 면 위에서도 보이도록 형광펜 링 + 먹색 링 이중 포커스 */
+button:focus-visible, input:focus-visible, textarea:focus-visible,
+a:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
+  outline: 3px solid var(--highlight);
+  outline-offset: 1px;
+  box-shadow: 0 0 0 5px var(--ink-line);
 }
-h1:focus, h2:focus { outline: none; }
+h1:focus, h2:focus { outline: none; box-shadow: none; }
 
-h1 { font-size: 32px; line-height: 1.28; margin: 0 0 12px; font-weight: 750; letter-spacing: -0.02em; }
-h2 { font-size: 20px; line-height: 1.4; margin: 0 0 12px; font-weight: 700; }
+h1 {
+  font-family: var(--font-display);
+  font-size: clamp(36px, 8vw, 56px);
+  line-height: 1.16;
+  margin: 0 0 16px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+h2 {
+  font-family: var(--font-display);
+  font-size: clamp(22px, 4.5vw, 28px);
+  line-height: 1.3;
+  margin: 0 0 14px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
 p { margin: 0; }
 img { max-width: 100%; }
 
+/* 번호·메타는 모노 활자로 찍는다 */
 .eyebrow {
+  font-family: var(--font-mono);
   font-size: 13px;
-  font-weight: 650;
-  letter-spacing: 0.04em;
+  font-weight: 700;
+  letter-spacing: 0.06em;
   color: var(--text-secondary);
-  margin: 0 0 12px;
+  margin: 0 0 14px;
 }
-.lead { color: var(--text-secondary); margin: 0 0 24px; }
+.eyebrow::before {
+  content: '';
+  display: inline-block;
+  width: 28px;
+  height: 10px;
+  margin-right: 10px;
+  vertical-align: baseline;
+  background: var(--highlight);
+  border: 2px solid var(--ink-line);
+}
+.lead { color: var(--text-secondary); font-size: 17px; margin: 0 0 24px; }
 .note { color: var(--text-secondary); font-size: 13px; line-height: 1.6; }
 .sr-only {
   position: absolute; width: 1px; height: 1px; overflow: hidden;
   clip: rect(0 0 0 0); white-space: nowrap;
 }
 
-@media (min-width: 641px) {
-  h1 { font-size: 40px; }
-}
+::placeholder { color: var(--text-secondary); opacity: 1; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
@@ -54,10 +92,29 @@ img { max-width: 100%; }
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+  .stamp-motion { animation: none !important; transform: none !important; }
 }
 
-::placeholder { color: var(--text-secondary); opacity: 1; }
+/* 강제 색상 모드: 잉크 면이 사라져도 선택 상태는 윤곽으로 남긴다 */
 @media (forced-colors: active) {
-  .option.is-selected, .segmented button[aria-pressed='true'] { outline: 2px solid Highlight; outline-offset: -2px; }
+  .btn, .option, .mode-card, .mode-row, .detail-card, .result-hero,
+  .share-preview, .segmented, .reason-chip, .custom-question,
+  .promise-panel, .record-grid, .record-cell, .info-chips li,
+  .taste-chips li, .compare-item, .assurance-card, .resume-banner {
+    border: 2px solid CanvasText;
+    box-shadow: none;
+    background-image: none;
+  }
+  .option.is-selected, .segmented button[aria-pressed='true'],
+  .reason-chip[aria-pressed='true'], .reason-chip.is-selected,
+  .confidence-row button[aria-pressed='true'],
+  .promise-times button[aria-pressed='true'],
+  .record-cell.matched, .record-cell.predicted-hit {
+    outline: 3px solid Highlight;
+    outline-offset: -3px;
+  }
   .segment.is-done, .category-track span { background: Highlight; }
+  .segment, .category-track { border: 1px solid CanvasText; }
+  .diagram-square { border: 2px solid CanvasText; }
+  .eyebrow::before { background: Highlight; border-color: CanvasText; }
 }

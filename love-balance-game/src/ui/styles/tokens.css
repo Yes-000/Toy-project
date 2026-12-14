@@ -1,62 +1,107 @@
+/*
+ * 2도 인쇄 기록지 — 디자인 토큰
+ * 기록지 위에 A 잉크와 B 잉크 두 판만 찍고, 겹친 자리는 먹색이 된다.
+ * 형광펜(--highlight)은 화면의 3% 이하: 작은 마커·스탬프·밑줄에만 쓴다.
+ * 연한 틴트 면은 쓰지 않는다. *-soft 토큰은 종이 톤(면 구분용)으로만 남긴다.
+ */
 :root {
-  --bg: #f4f5f3;
-  --surface: #ffffff;
-  --surface-muted: #eef1ef;
-  --text: #1c2321;
-  --text-secondary: #5a6660;
-  --border: #dde3df;
-  --border-interactive: #76838c;
-  --primary: #24584c;
-  --primary-strong: #1b463c;
-  --primary-soft: #e3eee9;
-  --on-primary: #ffffff;
-  --choice-a: #41627e;
-  --choice-a-soft: #e7edf2;
-  --choice-b: #8a5d33;
-  --choice-b-soft: #f2e9dc;
-  --match: #2e6b57;
-  --match-soft: #e0eee7;
-  --diff: #5f6872;
-  --diff-soft: #eceef0;
-  --predict: #5b5a8a;
-  --predict-soft: #e9e9f3;
-  --error: #a84a44;
-  --error-soft: #f7e8e6;
-  --radius-chip: 8px;
-  --radius-button: 12px;
-  --radius-card: 20px;
-  --radius-hero: 28px;
-  --shadow-float: 0 12px 32px rgb(28 35 33 / 10%);
-  --shadow-bar: 0 -8px 28px rgb(28 35 33 / 10%);
+  /* 종이와 먹 */
+  --paper: #ede7d8;
+  --ink: #171b18;
+  --bg: var(--paper);
+  --surface: #f6f1e2;
+  --surface-muted: #e3dac4;
+  --text: var(--ink);
+  --text-secondary: #414b45;
+  /* --border: 기록지 괘선(장식 경계도 3:1 이상), --border-interactive: 먹색 실선 */
+  --border: #6e6757;
+  --border-interactive: var(--ink);
+  --ink-line: var(--ink);
+
+  /* 두 잉크와 겹친 자리 */
+  --choice-a: #0c4f4a;
+  --choice-a-fill: #0c4f4a;
+  --on-a: #ede7d8;
+  --choice-b: #b04424;
+  --choice-b-fill: #b04424;
+  --on-b: #fff6e8;
+  --overlap: #1e2b26;
+  --on-overlap: #ede7d8;
+  --highlight: #cfdd3f;
+  --on-highlight: #171b18;
+
+  /* 의미 토큰: 세 번째 색을 만들지 않고 두 잉크로만 말한다 */
+  --primary: var(--overlap);
+  --primary-strong: #0c4f4a;
+  --primary-soft: var(--surface-muted);
+  --on-primary: #ede7d8;
+  --choice-a-soft: var(--surface-muted);
+  --choice-b-soft: var(--surface-muted);
+  --match: var(--overlap);
+  --match-soft: var(--surface-muted);
+  --diff: #b04424;
+  --diff-soft: var(--surface-muted);
+  --predict: var(--ink);
+  --predict-soft: var(--surface-muted);
+  --error: #b04424;
+  --error-soft: var(--surface-muted);
+
+  /* 활자: 웹폰트 없이 시스템 스택만 */
+  --font-display: 'Noto Serif KR', 'Nanum Myeongjo', AppleMyungjo, Batang, '바탕',
+    'Apple SD Gothic Neo', Georgia, 'Times New Roman', serif;
+  --font-body: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Segoe UI',
+    'Malgun Gothic', 'Noto Sans KR', sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', 'Cascadia Mono', Consolas, 'Noto Sans Mono',
+    'Malgun Gothic', monospace;
+
+  /* 모서리는 인쇄물답게 0~4px, 그림자는 번지지 않는 하드 오프셋 */
+  --radius-chip: 0px;
+  --radius-button: 2px;
+  --radius-card: 2px;
+  --radius-hero: 4px;
+  --shadow-hard: 6px 6px 0 var(--ink-line);
+  --shadow-hard-a: 6px 6px 0 var(--choice-a-fill);
+  --shadow-hard-b: 6px 6px 0 var(--choice-b-fill);
+  --shadow-float: var(--shadow-hard);
+  --shadow-bar: 0 -2px 0 var(--ink-line);
+
   color-scheme: light dark;
 }
 
+/* 심야 인쇄소: 먹색 종이 위에 종이색 활자, 잉크 면은 그대로 찍는다 */
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #141816;
-    --surface: #1d2220;
-    --surface-muted: #262d2a;
-    --text: #eef2ef;
-    --text-secondary: #afbab3;
-    --border: #313a36;
-    --border-interactive: #7d8b96;
-    --primary: #7fb8a4;
-    --primary-strong: #9ccbb9;
-    --primary-soft: #22352e;
-    --on-primary: #10201a;
-    --choice-a: #93b4cc;
-    --choice-a-soft: #24333f;
-    --choice-b: #d2a878;
-    --choice-b-soft: #3a2f22;
-    --match: #7fb8a4;
-    --match-soft: #22352e;
-    --diff: #9aa3ad;
-    --diff-soft: #262b30;
-    --predict: #a9a8d6;
-    --predict-soft: #2c2c42;
-    --error: #e09a93;
-    --error-soft: #3b2624;
-    --shadow-float: 0 12px 32px rgb(0 0 0 / 32%);
-    --shadow-bar: 0 -8px 28px rgb(0 0 0 / 36%);
+    --bg: #121613;
+    --surface: #1a201c;
+    --surface-muted: #242c27;
+    --text: #ede7d8;
+    --text-secondary: #c9c2ae;
+    --border: #7e8a7c;
+    --border-interactive: #ede7d8;
+    --ink-line: #ede7d8;
+
+    /* 글자용 잉크는 어두운 종이에서 읽히게 밝히고, 면(fill)은 인쇄 잉크 그대로 */
+    --choice-a: #5bc0b0;
+    --choice-a-fill: #14665e;
+    --on-a: #ede7d8;
+    --choice-b: #e8835f;
+    --choice-b-fill: #b04424;
+    --on-b: #fff6e8;
+    --overlap: #ede7d8;
+    --on-overlap: #171b18;
+
+    --primary: #ede7d8;
+    --primary-strong: #cfdd3f;
+    --on-primary: #171b18;
+    --match: #5bc0b0;
+    --diff: #e8835f;
+    --predict: #ede7d8;
+    --error: #e8835f;
+
+    --shadow-hard: 6px 6px 0 #050706;
+    --shadow-hard-a: 6px 6px 0 var(--choice-a-fill);
+    --shadow-hard-b: 6px 6px 0 var(--choice-b-fill);
+    --shadow-float: var(--shadow-hard);
+    --shadow-bar: 0 -2px 0 var(--ink-line);
   }
 }

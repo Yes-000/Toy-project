@@ -7,15 +7,15 @@ export interface ResultCardData {
 }
 
 const COLORS = {
-  bg: '#F4F5F3',
-  surface: '#FFFFFF',
-  border: '#DDE3DF',
-  text: '#1C2321',
-  secondary: '#5A6660',
-  primary: '#24584C',
-  primarySoft: '#E3EEE9',
-  choiceA: '#41627E',
-  choiceB: '#8A5D33',
+  bg: '#EDE7D8',
+  surface: '#F7F2E4',
+  border: '#171B18',
+  text: '#171B18',
+  secondary: '#4A4A42',
+  primary: '#0C4F4A',
+  primarySoft: '#EDE7D8',
+  choiceA: '#0C4F4A',
+  choiceB: '#B04424',
 } as const;
 
 function wrapText(
@@ -50,12 +50,12 @@ function overlapMark(ctx: CanvasRenderingContext2D, x: number, y: number, size: 
   ctx.globalAlpha = 0.82;
   ctx.fillStyle = COLORS.choiceA;
   ctx.beginPath();
-  ctx.roundRect(x, y, size, size, size * 0.28);
+  ctx.roundRect(x, y, size, size, 4);
   ctx.fill();
   ctx.globalAlpha = 0.72;
   ctx.fillStyle = COLORS.choiceB;
   ctx.beginPath();
-  ctx.roundRect(x + size * 0.52, y + size * 0.34, size, size, size * 0.28);
+  ctx.roundRect(x + size * 0.52, y + size * 0.34, size, size, 4);
   ctx.fill();
   ctx.restore();
 }
@@ -73,7 +73,7 @@ export function createResultCardDataUrl(data: ResultCardData): string {
   ctx.strokeStyle = COLORS.border;
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.roundRect(72, 72, 936, 1206, 44);
+  ctx.roundRect(72, 72, 936, 1206, 4);
   ctx.fill();
   ctx.stroke();
 
@@ -83,7 +83,7 @@ export function createResultCardDataUrl(data: ResultCardData): string {
   ctx.fillText('선택 기록', 330, 190);
 
   ctx.fillStyle = COLORS.text;
-  ctx.font = '700 64px sans-serif';
+  ctx.font = '700 64px serif';
   const afterHeadline = wrapText(ctx, data.headline, 132, 360, 816, 84);
 
   // 겹침 다이어그램: 두 둥근 사각형이 겹치는 영역이 싱크로율을 상징한다.
@@ -92,12 +92,12 @@ export function createResultCardDataUrl(data: ResultCardData): string {
   ctx.globalAlpha = 0.78;
   ctx.fillStyle = COLORS.choiceA;
   ctx.beginPath();
-  ctx.roundRect(250, diagramY, 340, 340, 92);
+  ctx.roundRect(250, diagramY, 340, 340, 4);
   ctx.fill();
   ctx.globalAlpha = 0.68;
   ctx.fillStyle = COLORS.choiceB;
   ctx.beginPath();
-  ctx.roundRect(490, diagramY + 70, 340, 340, 92);
+  ctx.roundRect(490, diagramY + 70, 340, 340, 4);
   ctx.fill();
   ctx.restore();
   ctx.fillStyle = COLORS.surface;
