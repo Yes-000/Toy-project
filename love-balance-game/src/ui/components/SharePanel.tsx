@@ -7,9 +7,11 @@ interface SharePanelProps {
   readonly shareTitle: string;
   readonly shareText: string;
   readonly primaryLabel: string;
+  /** 결과 화면 전용: 모바일 고정 하단 바에는 공유 버튼 하나만 둔다. */
+  readonly fixedBar?: boolean;
 }
 
-export function SharePanel({ link, shareTitle, shareText, primaryLabel }: SharePanelProps) {
+export function SharePanel({ link, shareTitle, shareText, primaryLabel, fixedBar = false }: SharePanelProps) {
   const [status, setStatus] = useState<'idle' | 'copied' | 'failed'>('idle');
   const [showLink, setShowLink] = useState(false);
 
@@ -83,16 +85,33 @@ export function SharePanel({ link, shareTitle, shareText, primaryLabel }: ShareP
           onFocus={(e) => e.currentTarget.select()}
         />
       )}
-      <div className="action-bar share-actions">
-        <button type="button" className="btn btn-primary" onClick={() => void share()}>
-          <Icon name="share" />
-          {primaryLabel}
-        </button>
-        <button type="button" className="btn btn-secondary" onClick={() => void copy()}>
-          <Icon name={status === 'copied' ? 'check' : 'copy'} />
-          {status === 'copied' ? COPY.copied : COPY.copyLink}
-        </button>
-      </div>
+      {fixedBar ? (
+        <>
+          <div className="share-actions">
+            <button type="button" className="btn btn-secondary" onClick={() => void copy()}>
+              <Icon name={status === 'copied' ? 'check' : 'copy'} />
+              {status === 'copied' ? COPY.copied : COPY.copyLink}
+            </button>
+          </div>
+          <div className="action-bar result-share-bar">
+            <button type="button" className="btn btn-primary" onClick={() => void share()}>
+              <Icon name="share" />
+              {primaryLabel}
+            </button>
+          </div>
+        </>
+      ) : (
+        <div className="share-actions">
+          <button type="button" className="btn btn-primary" onClick={() => void share()}>
+            <Icon name="share" />
+            {primaryLabel}
+          </button>
+          <button type="button" className="btn btn-secondary" onClick={() => void copy()}>
+            <Icon name={status === 'copied' ? 'check' : 'copy'} />
+            {status === 'copied' ? COPY.copied : COPY.copyLink}
+          </button>
+        </div>
+      )}
       <p className={`status-message${status === 'failed' ? ' is-error' : ''}`} role="status" aria-live="polite">
         {status === 'copied' ? COPY.copied : status === 'failed' ? COPY.copyFailed : ''}
       </p>

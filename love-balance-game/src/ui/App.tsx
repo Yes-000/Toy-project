@@ -210,14 +210,9 @@ export function App() {
           : '선택 기록';
   }, [state.screen]);
 
-  const wide = state.screen === 'home' || state.screen === 'pairResult';
-  const meta =
-    state.screen === 'playing' && state.index < state.deck.length
-      ? `${state.index + 1} / ${state.deck.length}`
-      : undefined;
-
+  const wide = state.screen === 'pairResult';
   return (
-    <AppShell wide={wide} playing={state.screen === 'playing'} meta={meta}>
+    <AppShell wide={wide} playing={state.screen === 'playing'}>
       <Suspense fallback={null}>
       {state.screen === 'home' && (
         <HomeScreen name={name} onName={setName} draft={draft} onStart={start} onResume={resume} />
@@ -273,7 +268,7 @@ export function App() {
           onHome={goHome}
         />
       )}
-      {state.screen === 'loadingLegacy' && <p className="lead">기록지를 펼치는 중이에요.</p>}
+      {state.screen === 'loadingLegacy' && <p className="lead">불러오는 중이에요.</p>}
       {state.screen === 'custom' && <CustomScreen state={state} onHome={goHome} />}
       {state.screen === 'promise' && <PromiseScreen state={state} onHome={goHome} />}
       {state.screen === 'promiseConfirm' && <PromiseConfirmScreen state={state} onHome={goHome} />}

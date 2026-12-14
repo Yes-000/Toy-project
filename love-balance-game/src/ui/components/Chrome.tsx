@@ -6,8 +6,8 @@ import type { Choice } from '../../domain/question';
 export function OverlapMark({ className = '' }: { readonly className?: string }) {
   return (
     <svg className={`overlap-mark ${className}`} viewBox="0 0 44 36" aria-hidden="true" focusable="false">
-      <rect x="2" y="2" width="26" height="26" rx="2" className="mark-a" />
-      <rect x="16" y="10" width="26" height="26" rx="2" className="mark-b" />
+      <rect x="2" y="2" width="26" height="26" rx="7" className="mark-a" />
+      <rect x="16" y="10" width="26" height="26" rx="7" className="mark-b" />
     </svg>
   );
 }
@@ -99,42 +99,25 @@ export function NameField({
 export function ProgressSegments({
   total,
   index,
-  answers,
-  pairMode,
-  phase,
 }: {
   readonly total: number;
   readonly index: number;
-  readonly answers: readonly ({ readonly choice: Choice; readonly prediction?: Choice } | null)[];
-  readonly pairMode: boolean;
-  readonly phase: 'answer' | 'reason' | 'predict' | 'confidence';
+  readonly answers?: readonly unknown[];
+  readonly pairMode?: boolean;
+  readonly phase?: 'answer' | 'reason' | 'predict' | 'confidence';
 }) {
+  const current = Math.min(index + 1, total);
   return (
     <div
-      className="progress-segments"
+      className="progress-track"
       role="progressbar"
       aria-valuemin={0}
       aria-valuemax={total}
-      aria-valuenow={Math.min(index + 1, total)}
-      aria-valuetext={COPY.progressText(Math.min(index + 1, total), total)}
+      aria-valuenow={current}
+      aria-valuetext={COPY.progressText(current, total)}
       aria-label={COPY.progressLabel}
     >
-      {Array.from({ length: total }, (_, i) => {
-        const answer = answers[i];
-        const predictionSlot = pairMode && i >= total - 3;
-        const done = Boolean(answer) && (!predictionSlot || answer?.prediction !== undefined || i < index);
-        const halfDone = predictionSlot && Boolean(answer) && answer?.prediction === undefined;
-        const current = i === index;
-        return (
-          <span
-            key={i}
-            className={`segment${done ? ' is-done' : ''}${halfDone ? ' is-half' : ''}${current ? ' is-current' : ''}${predictionSlot ? ' is-prediction' : ''}${current && phase === 'predict' ? ' is-predicting' : ''}`}
-            aria-hidden="true"
-          >
-            {predictionSlot && <span className="segment-half" />}
-          </span>
-        );
-      })}
+      <div className="progress-fill" style={{ width: `${(current / total) * 100}%` }} />
     </div>
   );
 }
@@ -164,13 +147,16 @@ export function OptionCard({
       className={`option option-${choice.toLowerCase()}${selected ? ' is-selected' : ''}${dimmed ? ' is-dimmed' : ''}${predicting ? ' is-predicting' : ''}`}
       aria-pressed={selected}
       aria-disabled={disabled}
+      tabIndex={disabled ? -1 : undefined}
       onClick={() => { if (!disabled) onPick(choice); }}
     >
       <span className="option-chip" aria-hidden="true">
         {selected ? <Icon name="check" /> : choice}
       </span>
-      <strong>{title}</strong>
-      <span className="option-desc">{desc}</span>
+      <span>
+        <strong>{title}</strong>
+        {desc ? <span className="option-desc">{desc}</span> : null}
+      </span>
       <span className="option-key" aria-hidden="true">{choice} 키</span>
     </button>
   );
@@ -179,11 +165,8 @@ export function OptionCard({
 export function Steps({ items }: { readonly items: readonly string[] }) {
   return (
     <ol className="steps">
-      {items.map((item, i) => (
-        <li key={item}>
-          <span aria-hidden="true">{i + 1}</span>
-          {item}
-        </li>
+      {items.map((item) => (
+        <li key={item}>{item}</li>
       ))}
     </ol>
   );

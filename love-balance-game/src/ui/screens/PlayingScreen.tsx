@@ -80,7 +80,7 @@ export function PlayingScreen({
                   : COPY.chooseHint}
           </p>
         </div>
-        <div className="options" role="group" aria-label={COPY.optionsLabel}>
+        <div className={`options${reasoning || state.phase === 'confidence' ? ' is-collapsed' : ''}`} role="group" aria-label={COPY.optionsLabel}>
           <OptionCard
             choice="A"
             title={question.optionA}
@@ -91,7 +91,6 @@ export function PlayingScreen({
             disabled={locked || reasoning || state.phase === 'confidence'}
             onPick={onPick}
           />
-          <span className="or-badge" aria-hidden="true">{COPY.or}</span>
           <OptionCard
             choice="B"
             title={question.optionB}

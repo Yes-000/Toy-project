@@ -101,10 +101,19 @@ export function PairResultScreen({
     ? { ...payload, custom: { ...payload.custom, guestChoice: guestCustomChoice } }
     : payload;
   const highlight = (title: string, item: ComparedItem) => (
-    <article className={`detail-card highlight-card ${item.matched ? 'is-match' : 'is-diff'}`} key={title}>
+    <article className="detail-card" key={title}>
       <h2>{title}</h2>
-      <p>{item.question.prompt}</p>
-      <p>{hostLabel}: “{optionText(item.question, item.hostChoice)}”{item.hostReasonText ? ` (${item.hostReasonText})` : ''}<br />{guestLabel}: “{optionText(item.question, item.guestChoice)}”{item.guestReasonText ? ` (${item.guestReasonText})` : ''}</p>
+      <p className="highlight-prompt">{item.question.prompt}</p>
+      <div className="person-rows">
+        <p className="person-row">
+          <span className="person-dot dot-a" aria-hidden="true" />
+          <span><span className="person-name">{hostLabel}</span> · {optionText(item.question, item.hostChoice)}{item.hostReasonText ? <span className="person-reason"> — {item.hostReasonText}</span> : null}</span>
+        </p>
+        <p className="person-row">
+          <span className="person-dot dot-b" aria-hidden="true" />
+          <span><span className="person-name">{guestLabel}</span> · {optionText(item.question, item.guestChoice)}{item.guestReasonText ? <span className="person-reason"> — {item.guestReasonText}</span> : null}</span>
+        </p>
+      </div>
       <p className="ask-line">{COPY.askWhy}</p>
     </article>
   );
@@ -118,21 +127,28 @@ export function PairResultScreen({
           </div>
           <h1 id="pair-result-title" tabIndex={-1} data-focus-heading>{result.headline}</h1>
           <p className="lead">{COPY.resultIntro(hostLabel, guestLabel)}</p>
-          <div className="sync-diagram" aria-label={`${COPY.syncRate} ${result.syncRate}%`}>
-            <span className="diagram-square diagram-a" aria-hidden="true" />
-            <span className="diagram-square diagram-b" aria-hidden="true" />
-            <span className="sync-value">
-              <strong>{result.syncRate}%</strong>
-              <small>{COPY.syncRate}</small>
-            </span>
+          <div className="sync-row">
+            <span className="sync-value">{result.syncRate}%</span>
+            <span className="sync-label">{COPY.syncRate}</span>
           </div>
-          <dl className="metric-row">
-            <div><dt>{COPY.sameChoice}</dt><dd>{result.matchCount}/{result.items.length}</dd></div>
-            <div>
-              <dt>{COPY.predictionHit}</dt>
-              <dd>{result.predictionTotal > 0 ? `${result.predictionHits}/${result.predictionTotal}` : '-'}</dd>
-            </div>
-          </dl>
+          <div
+            className="sync-track"
+            role="img"
+            aria-label={`${COPY.syncRate} ${result.syncRate}%`}
+            data-sync-rate={result.syncRate}
+          >
+            <div className="sync-fill" style={{ width: `${result.syncRate}%` }} />
+          </div>
+          <div className="sync-dots" aria-hidden="true">
+            {result.items.map((item) => (
+              <span key={item.question.id} className={`sync-dot ${item.matched ? 'is-match' : 'is-diff'}`} />
+            ))}
+          </div>
+          <p className="metric-line">
+            {COPY.sameChoice} <strong>{result.matchCount}/{result.items.length}</strong>
+            {' · '}
+            {COPY.predictionHit} <strong>{result.predictionTotal > 0 ? `${result.predictionHits}/${result.predictionTotal}` : '-'}</strong>
+          </p>
           <div className="record-grid" aria-label={COPY.recordGrid}>
             {result.items.map((item, i) => {
               const shown = i < reveal;
@@ -140,6 +156,11 @@ export function PairResultScreen({
               return <span key={item.question.id} className={`record-cell${shown ? (item.matched ? ' matched' : ' diff') : ''}${shown && hit ? ' predicted-hit' : ''}`}>{i + 1}</span>;
             })}
           </div>
+          <p className="record-legend" aria-hidden="true">
+            <span><span className="legend-swatch is-match" />{COPY.sameChoice}</span>
+            <span><span className="legend-swatch is-diff" />{COPY.differentChoice}</span>
+            <span><span className="legend-dot" />{COPY.predictedHit}</span>
+          </p>
           {reveal < result.items.length && (
             <div className="btn-row">
               <button type="button" className="btn btn-secondary" onClick={() => setReveal((v) => Math.min(v + 1, result.items.length))}>{COPY.recordReveal}</button>
@@ -155,6 +176,7 @@ export function PairResultScreen({
             shareTitle={COPY.resultShareTitle}
             shareText={COPY.resultShareText}
             primaryLabel={COPY.resultShare}
+            fixedBar
           />
           <p className="note privacy-note"><Icon name="lock" /> {COPY.linkContainsNote}</p>
         </div>
@@ -180,10 +202,10 @@ export function PairResultScreen({
         {!result.highlights.sameChoiceDiffReason && result.bestMatch && highlight(COPY.bestMatch, result.bestMatch)}
         {!result.highlights.diffChoiceSameReason && result.surprisingDiff && highlight(COPY.surprisingDiff, result.surprisingDiff)}
         {payload.custom && (
-          <article className="detail-card custom-question">
+          <article className="detail-card">
             <h2>{COPY.customTitle}</h2>
             <p className="lead">{payload.custom.prompt}</p>
-            <div className="options" role="group" aria-label={COPY.optionsLabel}>
+            <div className="options custom-options" role="group" aria-label={COPY.optionsLabel}>
               {(['A', 'B'] as const).map((choice) => (
                 <button key={choice} type="button" className={`option option-${choice.toLowerCase()}${guestCustomChoice === choice ? ' is-selected' : ''}`} aria-pressed={guestCustomChoice === choice} onClick={() => setGuestCustomChoice(choice)}>
                   <span className="option-chip" aria-hidden="true">{choice}</span>
@@ -192,36 +214,15 @@ export function PairResultScreen({
               ))}
             </div>
             {guestCustomChoice && payload.custom.authorChoice && (
-              <p className="stamp-motion">{guestCustomChoice === payload.custom.authorChoice ? COPY.customSame : COPY.customDiff} 상대는 “{payload.custom.authorChoice === 'A' ? payload.custom.optionA : payload.custom.optionB}”를 골랐어요.</p>
+              <p className="custom-result">{guestCustomChoice === payload.custom.authorChoice ? COPY.customSame : COPY.customDiff} 상대는 “{payload.custom.authorChoice === 'A' ? payload.custom.optionA : payload.custom.optionB}”를 골랐어요.</p>
             )}
           </article>
         )}
         <article className="detail-card">
           <h2>{COPY.customReplyTitle}</h2>
-          <CustomQuestionForm value={reply} onChange={setReply} />
+          <CustomQuestionForm value={reply} onChange={setReply} hideHeading />
           {isValidCustom(reply) && (
             <SharePanel link={buildShareLink({ kind: 'custom', contentVersion: CONTENT_VERSION, custom: reply })} shareTitle={COPY.customReplyShare} shareText={reply.prompt} primaryLabel={COPY.customReplyShare} />
-          )}
-        </article>
-        <article className="detail-card promise-panel">
-          <h2>{COPY.promiseTitle}</h2>
-          <p className="note">{COPY.promiseDesc}</p>
-          <label>{COPY.promiseCandidate}<input value={effectiveCandidate} maxLength={PROMISE_CANDIDATE_MAX_LENGTH} onChange={(e) => setCandidate(e.target.value)} /></label>
-          <div className="promise-times">
-            <label>{COPY.promiseTime1}<input value={time1} maxLength={PROMISE_TIME_MAX_LENGTH} onChange={(e) => setTime1(e.target.value)} /></label>
-            <label>{COPY.promiseTime2}<input value={time2} maxLength={PROMISE_TIME_MAX_LENGTH} onChange={(e) => setTime2(e.target.value)} /></label>
-          </div>
-          <div className="confidence-row" role="group" aria-label={COPY.promiseTitle}>
-            <button type="button" className="confidence-option" aria-pressed={role === 'host-plans'} onClick={() => setRole('host-plans')}>{COPY.promiseRoleHost}</button>
-            <button type="button" className="confidence-option" aria-pressed={role === 'guest-decides'} onClick={() => setRole('guest-decides')}>{COPY.promiseRoleGuest}</button>
-          </div>
-          {effectiveCandidate.trim() && time1.trim() && time2.trim() && (
-            <SharePanel
-              link={buildShareLink({ kind: 'promise', contentVersion: CONTENT_VERSION, promise: { candidate: effectiveCandidate.trim(), times: [time1.trim(), time2.trim()], role, ...(payload.guest.name ? { fromName: payload.guest.name } : {}), ...(payload.host.name ? { toName: payload.host.name } : {}) } })}
-              shareTitle={COPY.promiseTitle}
-              shareText={`${effectiveCandidate.trim()} · ${time1.trim()} / ${time2.trim()}`}
-              primaryLabel={COPY.promiseShare}
-            />
           )}
         </article>
         <details className="detail-card compare-details">
@@ -269,6 +270,27 @@ export function PairResultScreen({
             ))}
           </div>
         </details>
+        <article className="detail-card promise-panel">
+          <h2>{COPY.promiseTitle}</h2>
+          <p className="note">{COPY.promiseDesc}</p>
+          <label>{COPY.promiseCandidate}<input value={effectiveCandidate} maxLength={PROMISE_CANDIDATE_MAX_LENGTH} onChange={(e) => setCandidate(e.target.value)} /></label>
+          <div className="promise-times">
+            <label>{COPY.promiseTime1}<input value={time1} maxLength={PROMISE_TIME_MAX_LENGTH} onChange={(e) => setTime1(e.target.value)} /></label>
+            <label>{COPY.promiseTime2}<input value={time2} maxLength={PROMISE_TIME_MAX_LENGTH} onChange={(e) => setTime2(e.target.value)} /></label>
+          </div>
+          <div className="confidence-row" role="group" aria-label={COPY.promiseTitle}>
+            <button type="button" className="confidence-option" aria-pressed={role === 'host-plans'} onClick={() => setRole('host-plans')}>{COPY.promiseRoleHost}</button>
+            <button type="button" className="confidence-option" aria-pressed={role === 'guest-decides'} onClick={() => setRole('guest-decides')}>{COPY.promiseRoleGuest}</button>
+          </div>
+          {effectiveCandidate.trim() && time1.trim() && time2.trim() && (
+            <SharePanel
+              link={buildShareLink({ kind: 'promise', contentVersion: CONTENT_VERSION, promise: { candidate: effectiveCandidate.trim(), times: [time1.trim(), time2.trim()], role, ...(payload.guest.name ? { fromName: payload.guest.name } : {}), ...(payload.host.name ? { toName: payload.host.name } : {}) } })}
+              shareTitle={COPY.promiseTitle}
+              shareText={`${effectiveCandidate.trim()} · ${time1.trim()} / ${time2.trim()}`}
+              primaryLabel={COPY.promiseShare}
+            />
+          )}
+        </article>
       </div>
     </section>
   );

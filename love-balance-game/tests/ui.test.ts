@@ -4,7 +4,9 @@ import { describe, expect, it } from 'vitest';
 import { QUESTIONS_V1 } from '../src/content/questions.v1';
 import { choiceForKey } from '../src/ui/lib/keyboard';
 import { HomeScreen } from '../src/ui/screens/HomeScreen';
+import baseCss from '../src/ui/styles/base.css?raw';
 import componentsCss from '../src/ui/styles/components.css?raw';
+import tokensCss from '../src/ui/styles/tokens.css?raw';
 import screensCss from '../src/ui/styles/screens.css?raw';
 import { PlayingScreen } from '../src/ui/screens/PlayingScreen';
 
@@ -43,11 +45,11 @@ describe('UI smoke render', () => {
       }),
     );
     expect(html).toContain('둘이 따로 답하기');
-    expect(html.indexOf('둘이 따로 답하기')).toBeLessThan(html.indexOf('혼자 가볍게'));
+    expect(html.indexOf('둘이 따로 답하기')).toBeLessThan(html.indexOf('혼자 먼저 해보기'));
     expect(html).toContain('결과에 이름 표시하기');
   });
 
-  it('renders a prediction question with my-choice chip and segments', () => {
+  it('renders a prediction question with my-choice chip and progress bar', () => {
     const deck = QUESTIONS_V1.slice(0, 12);
     const answers = deck.map((_, i) => (i === 9 ? { choice: 'A' as const } : null));
     const html = renderToStaticMarkup(
@@ -71,20 +73,37 @@ describe('UI smoke render', () => {
     );
     expect(html).toContain('예측 1/3');
     expect(html).toContain('내 선택');
-    expect(html).toContain('progress-segments');
+    expect(html).toContain('progress-track');
+    expect(html).not.toContain('or-badge');
     expect(html).toContain('aria-valuetext="12개 중 10번째 질문"');
   });
 });
 
-describe('result responsive CSS contract', () => {
+describe('quiet messenger CSS contract', () => {
   it('keeps pair result one column until desktop width', () => {
-    const screens = screensCss;
-    const components = componentsCss;
-    expect(screens).toContain('@media (min-width: 1024px)');
-    expect(screens).toContain('grid-template-columns: 340px minmax(0, 1fr)');
-    expect(screens).not.toContain('.result-summary { position: sticky');
-    expect(screens).toContain('grid-template-columns: minmax(0, 1fr)');
-    expect(components).toContain('.action-bar.share-actions');
-    expect(components).toContain('padding-bottom: calc(176px + env(safe-area-inset-bottom))');
+    expect(screensCss).toContain('@media (min-width: 1024px)');
+    expect(screensCss).toContain('grid-template-columns: 360px minmax(0, 1fr)');
+    expect(screensCss).not.toContain('position: sticky');
+    expect(screensCss).toContain('grid-template-columns: minmax(0, 1fr)');
+  });
+
+  it('has no print-record devices left', () => {
+    const all = tokensCss + baseCss + componentsCss + screensCss;
+    expect(all).not.toContain('#cfdd3f');
+    expect(all).not.toContain('repeating-linear-gradient');
+    expect(all).not.toContain('Serif');
+    expect(all).not.toContain('monospace');
+    expect(all).not.toContain('box-shadow: 4px 4px 0');
+    expect(all).not.toContain('rotate(-');
+  });
+
+  it('uses the quiet messenger tokens and shapes', () => {
+    expect(tokensCss).toContain('--bg: #fafaf9');
+    expect(tokensCss).toContain('--accent: #0f766e');
+    expect(tokensCss).toContain('--radius-card: 16px');
+    expect(tokensCss).toContain('--radius-button: 14px');
+    expect(tokensCss).toContain('--bg: #141716');
+    expect(componentsCss).toContain('.action-bar.result-share-bar');
+    expect(screensCss).toContain('.options.is-collapsed');
   });
 });

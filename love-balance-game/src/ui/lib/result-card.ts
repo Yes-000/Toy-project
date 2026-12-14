@@ -7,15 +7,15 @@ export interface ResultCardData {
 }
 
 const COLORS = {
-  bg: '#EDE7D8',
-  surface: '#F7F2E4',
-  border: '#171B18',
-  text: '#171B18',
-  secondary: '#4A4A42',
-  primary: '#0C4F4A',
-  primarySoft: '#EDE7D8',
-  choiceA: '#0C4F4A',
-  choiceB: '#B04424',
+  bg: '#FAFAF9',
+  surface: '#FFFFFF',
+  border: '#E4E6E1',
+  track: '#F3F4F1',
+  text: '#1C1F22',
+  secondary: '#5C646B',
+  primary: '#0F766E',
+  choiceA: '#1F7A6D',
+  choiceB: '#B5502A',
 } as const;
 
 function wrapText(
@@ -47,16 +47,15 @@ function wrapText(
 
 function overlapMark(ctx: CanvasRenderingContext2D, x: number, y: number, size: number): void {
   ctx.save();
-  ctx.globalAlpha = 0.82;
-  ctx.fillStyle = COLORS.choiceA;
+  ctx.lineWidth = 7;
+  ctx.strokeStyle = COLORS.choiceA;
   ctx.beginPath();
-  ctx.roundRect(x, y, size, size, 4);
-  ctx.fill();
-  ctx.globalAlpha = 0.72;
-  ctx.fillStyle = COLORS.choiceB;
+  ctx.roundRect(x, y, size, size, 22);
+  ctx.stroke();
+  ctx.strokeStyle = COLORS.choiceB;
   ctx.beginPath();
-  ctx.roundRect(x + size * 0.52, y + size * 0.34, size, size, 4);
-  ctx.fill();
+  ctx.roundRect(x + size * 0.52, y + size * 0.34, size, size, 22);
+  ctx.stroke();
   ctx.restore();
 }
 
@@ -73,7 +72,7 @@ export function createResultCardDataUrl(data: ResultCardData): string {
   ctx.strokeStyle = COLORS.border;
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.roundRect(72, 72, 936, 1206, 4);
+  ctx.roundRect(72, 72, 936, 1206, 48);
   ctx.fill();
   ctx.stroke();
 
@@ -83,32 +82,30 @@ export function createResultCardDataUrl(data: ResultCardData): string {
   ctx.fillText('선택 기록', 330, 190);
 
   ctx.fillStyle = COLORS.text;
-  ctx.font = '700 64px serif';
+  ctx.font = '700 60px sans-serif';
   const afterHeadline = wrapText(ctx, data.headline, 132, 360, 816, 84);
 
-  // 겹침 다이어그램: 두 둥근 사각형이 겹치는 영역이 싱크로율을 상징한다.
+  // 싱크로율: 숫자와, 수치를 그대로 인코딩하는 가로 바
   const diagramY = Math.max(560, afterHeadline + 70);
-  ctx.save();
-  ctx.globalAlpha = 0.78;
-  ctx.fillStyle = COLORS.choiceA;
+  ctx.fillStyle = COLORS.text;
+  ctx.font = '800 120px sans-serif';
+  ctx.fillText(`${data.syncRate}%`, 132, diagramY + 110);
+  const pctWidth = ctx.measureText(`${data.syncRate}%`).width;
+  ctx.fillStyle = COLORS.secondary;
+  ctx.font = '600 36px sans-serif';
+  ctx.fillText('취향 싱크로율', 132 + pctWidth + 28, diagramY + 110);
+  ctx.fillStyle = COLORS.track;
   ctx.beginPath();
-  ctx.roundRect(250, diagramY, 340, 340, 4);
+  ctx.roundRect(132, diagramY + 160, 816, 26, 13);
   ctx.fill();
-  ctx.globalAlpha = 0.68;
-  ctx.fillStyle = COLORS.choiceB;
-  ctx.beginPath();
-  ctx.roundRect(490, diagramY + 70, 340, 340, 4);
-  ctx.fill();
-  ctx.restore();
-  ctx.fillStyle = COLORS.surface;
-  ctx.font = '700 104px sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText(`${data.syncRate}%`, 540, diagramY + 245);
-  ctx.font = '600 34px sans-serif';
-  ctx.fillText('취향 싱크로율', 540, diagramY + 302);
-  ctx.textAlign = 'left';
+  if (data.syncRate > 0) {
+    ctx.fillStyle = COLORS.primary;
+    ctx.beginPath();
+    ctx.roundRect(132, diagramY + 160, Math.max(26, (816 * data.syncRate) / 100), 26, 13);
+    ctx.fill();
+  }
 
-  let y = diagramY + 520;
+  let y = diagramY + 300;
   ctx.fillStyle = COLORS.primary;
   ctx.font = '700 40px sans-serif';
   if (data.predictionTotal > 0) {

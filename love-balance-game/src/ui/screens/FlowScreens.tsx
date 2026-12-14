@@ -21,7 +21,6 @@ export function InviteShareScreen({
       <h1 id="invite-title" tabIndex={-1} data-focus-heading>{COPY.inviteTitle}</h1>
       <p className="lead">{COPY.inviteDesc}</p>
       <Steps items={COPY.inviteSteps} />
-      <CustomQuestionForm value={custom} onChange={setCustom} />
       <SharePanel
         link={buildShareLink(payload)}
         shareTitle={COPY.inviteShareTitle}
@@ -31,7 +30,10 @@ export function InviteShareScreen({
       <p className="note privacy-note">
         <Icon name="lock" /> {COPY.linkContainsNote} {COPY.noNotificationNote}
       </p>
-      <button type="button" className="btn btn-ghost" onClick={onHome}>{COPY.home}</button>
+      <div className="flow-section">
+        <CustomQuestionForm value={custom} onChange={setCustom} />
+      </div>
+      <button type="button" className="btn btn-ghost flow-home" onClick={onHome}>{COPY.home}</button>
     </section>
   );
 }
@@ -54,13 +56,11 @@ export function GuestJoinScreen({
         {hostName ? COPY.guestFrom(hostName) : COPY.guestTitle}
       </h1>
       <p className="lead">{COPY.guestDesc}</p>
-      <ul className="info-chips" aria-label={COPY.guestDesc}>
-        {COPY.guestChips.map((chip) => <li key={chip}>{chip}</li>)}
-      </ul>
-      <div className="assurance-card">
+      <p className="info-line">{COPY.guestChips.join(' · ')}</p>
+      <p className="assurance-note">
         <Icon name="lock" />
-        <p>{COPY.guestNote}</p>
-      </div>
+        <span>{COPY.guestNote}</span>
+      </p>
       <NameField id="guest-name" value={name} onChange={onName} />
       <div className="action-bar">
         <button type="button" className="btn btn-primary" onClick={onAccept}>{COPY.guestStart}</button>
@@ -135,16 +135,18 @@ export function CustomQuestionForm({
   value,
   onChange,
   authorName,
+  hideHeading = false,
 }: {
   readonly value: CustomQuestion;
   readonly onChange: (value: CustomQuestion) => void;
   readonly authorName?: string;
+  readonly hideHeading?: boolean;
 }) {
   const set = (patch: Partial<CustomQuestion>) =>
     onChange({ ...value, ...(authorName ? { authorName } : {}), ...patch });
   return (
-    <div className="custom-question">
-      <h2>{COPY.customTitle}</h2>
+    <div className="custom-form">
+      {!hideHeading && <h2>{COPY.customTitle}</h2>}
       <p className="note">{COPY.customDesc}</p>
       <label>
         {COPY.customPromptLabel}
@@ -229,7 +231,7 @@ export function CustomScreen({
         {custom.authorName ? COPY.customFrom(custom.authorName) : COPY.customAnonymous}
       </h1>
       <p className="lead">{custom.prompt}</p>
-      <div className="options" role="group" aria-label={COPY.optionsLabel}>
+      <div className="options custom-options" role="group" aria-label={COPY.optionsLabel}>
         {(['A', 'B'] as const).map((choice) => (
           <button
             key={choice}
@@ -244,15 +246,17 @@ export function CustomScreen({
         ))}
       </div>
       {mine && custom.authorChoice && (
-        <p className="lead stamp-motion">
+        <p className="custom-result">
           {mine === custom.authorChoice ? COPY.customSame : COPY.customDiff}
           {' '}상대는 “{custom.authorChoice === 'A' ? custom.optionA : custom.optionB}”를 골랐어요.
         </p>
       )}
       {mine && (
         <>
-          <h2>{COPY.customReplyTitle}</h2>
-          <CustomQuestionForm value={reply} onChange={setReply} />
+          <div className="flow-section">
+            <h2>{COPY.customReplyTitle}</h2>
+            <CustomQuestionForm value={reply} onChange={setReply} hideHeading />
+          </div>
           {isValidCustom(reply) && (
             <SharePanel
               link={buildShareLink({ kind: 'custom', contentVersion: CONTENT_VERSION, custom: reply })}
@@ -263,7 +267,7 @@ export function CustomScreen({
           )}
         </>
       )}
-      <button type="button" className="btn btn-ghost" onClick={onHome}>{COPY.home}</button>
+      <button type="button" className="btn btn-ghost flow-home" onClick={onHome}>{COPY.home}</button>
     </section>
   );
 }
@@ -292,8 +296,8 @@ export function PromiseScreen({
         {promise.fromName ? COPY.promiseFrom(promise.fromName) : COPY.promiseAnonymous}
       </h1>
       <div className="promise-panel">
-        <p className="lead">{promise.candidate}</p>
-        <p>{promise.role === 'host-plans' ? COPY.promiseRoleHost : COPY.promiseRoleGuest}</p>
+        <p className="promise-candidate">{promise.candidate}</p>
+        <p className="promise-role">{promise.role === 'host-plans' ? COPY.promiseRoleHost : COPY.promiseRoleGuest}</p>
         <h2>{COPY.promisePickTime}</h2>
         <div className="promise-times" role="group" aria-label={COPY.promisePickTime}>
           {promise.times.map((candidate) => (
@@ -322,7 +326,7 @@ export function PromiseScreen({
           </button>
         </>
       )}
-      <button type="button" className="btn btn-ghost" onClick={onHome}>{COPY.home}</button>
+      <button type="button" className="btn btn-ghost flow-home" onClick={onHome}>{COPY.home}</button>
     </section>
   );
 }
@@ -338,15 +342,15 @@ export function PromiseConfirmScreen({
   return (
     <section className="flow-screen" aria-labelledby="promise-confirm-title">
       <h1 id="promise-confirm-title" tabIndex={-1} data-focus-heading>{COPY.promiseConfirmed}</h1>
-      <div className="promise-panel stamp-motion">
-        <p className="lead">{confirmation.candidate}</p>
+      <div className="promise-panel">
+        <p className="promise-candidate">{confirmation.candidate}</p>
         <p>{confirmation.time}</p>
-        <p>{confirmation.role === 'host-plans' ? COPY.promiseRoleHost : COPY.promiseRoleGuest}</p>
+        <p className="promise-role">{confirmation.role === 'host-plans' ? COPY.promiseRoleHost : COPY.promiseRoleGuest}</p>
       </div>
       <button type="button" className="btn btn-primary" onClick={() => downloadIcs(confirmation)}>
         {COPY.promiseCalendar}
       </button>
-      <button type="button" className="btn btn-ghost" onClick={onHome}>{COPY.home}</button>
+      <button type="button" className="btn btn-ghost flow-home" onClick={onHome}>{COPY.home}</button>
     </section>
   );
 }
