@@ -4,6 +4,8 @@ import { describe, expect, it } from 'vitest';
 import { QUESTIONS_V1 } from '../src/content/questions.v1';
 import { choiceForKey } from '../src/ui/lib/keyboard';
 import { HomeScreen } from '../src/ui/screens/HomeScreen';
+import componentsCss from '../src/ui/styles/components.css?raw';
+import screensCss from '../src/ui/styles/screens.css?raw';
 import { PlayingScreen } from '../src/ui/screens/PlayingScreen';
 
 describe('keyboard pick', () => {
@@ -69,5 +71,18 @@ describe('UI smoke render', () => {
     expect(html).toContain('내 선택');
     expect(html).toContain('progress-segments');
     expect(html).toContain('aria-valuetext="12개 중 10번째 질문"');
+  });
+});
+
+describe('result responsive CSS contract', () => {
+  it('keeps pair result one column until desktop width', () => {
+    const screens = screensCss;
+    const components = componentsCss;
+    expect(screens).toContain('@media (min-width: 1024px)');
+    expect(screens).toContain('grid-template-columns: 340px minmax(0, 1fr)');
+    expect(screens).not.toContain('.result-summary { position: sticky');
+    expect(screens).toContain('grid-template-columns: minmax(0, 1fr)');
+    expect(components).toContain('.action-bar.share-actions');
+    expect(components).toContain('padding-bottom: calc(176px + env(safe-area-inset-bottom))');
   });
 });

@@ -15,6 +15,7 @@ export default defineConfig(({ mode }) => {
       cssCodeSplit: true,
     },
     test: {
+      css: true,
       environment: 'node',
       include: ['tests/**/*.test.ts'],
       env: {

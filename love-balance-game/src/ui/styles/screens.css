@@ -187,7 +187,9 @@
 .paste-link .btn { justify-self: start; }
 
 /* 결과 */
-.pair-result, .solo-result { display: grid; gap: 28px; }
+.pair-result, .solo-result { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
+.pair-result { width: 100%; max-width: 760px; margin-inline: auto; }
+.result-summary, .result-detail, .result-hero, .detail-card, .result-share, .share-preview { min-width: 0; }
 .result-summary { display: grid; gap: 20px; align-content: start; }
 .result-hero {
   background: var(--surface);
@@ -210,26 +212,26 @@
 .avatar-b { background: var(--choice-b-soft); color: var(--choice-b); margin-left: -14px; margin-top: 12px; }
 .sync-diagram {
   position: relative;
-  width: 280px; max-width: 100%; height: 220px;
+  width: min(280px, 100%); height: auto; aspect-ratio: 280 / 220;
   margin: 28px auto 8px;
 }
 .diagram-square {
   position: absolute;
-  width: 168px; height: 168px;
-  border-radius: 44px;
+  width: 60%; height: auto; aspect-ratio: 1;
+  border-radius: clamp(28px, 12vw, 44px);
 }
-.diagram-a { left: 12px; top: 0; background: var(--choice-a); opacity: 0.78; }
-.diagram-b { right: 12px; top: 44px; background: var(--choice-b); opacity: 0.68; }
+.diagram-a { left: 4.3%; top: 0; background: var(--choice-a); opacity: 0.78; }
+.diagram-b { right: 4.3%; top: 20%; background: var(--choice-b); opacity: 0.68; }
 .sync-value {
   position: absolute; inset: 0;
   display: grid; place-content: center; text-align: center;
   color: #ffffff;
   text-shadow: 0 1px 8px rgb(0 0 0 / 24%);
 }
-.sync-value strong { font-size: 52px; line-height: 1; font-variant-numeric: tabular-nums; }
+.sync-value strong { font-size: clamp(40px, 14vw, 52px); line-height: 1; font-variant-numeric: tabular-nums; }
 .sync-value small { font-size: 13px; font-weight: 700; margin-top: 6px; }
 .metric-row {
-  display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px;
   margin: 20px 0 0; padding-top: 20px;
   border-top: 1px solid var(--border);
 }
@@ -238,11 +240,11 @@
 .result-share h2 { margin-bottom: 4px; }
 .result-card-preview { margin: 0; display: grid; justify-items: center; gap: 12px; }
 .result-card-preview img {
-  width: 216px; height: 270px; object-fit: cover;
+  width: min(216px, 100%); height: auto; aspect-ratio: 4 / 5; object-fit: cover;
   border: 1px solid var(--border); border-radius: var(--radius-card);
   box-shadow: var(--shadow-float);
 }
-.result-detail { display: grid; gap: 16px; align-content: start; }
+.result-detail { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-content: start; }
 .detail-card {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -251,7 +253,7 @@
 }
 .conversation-card { border-color: var(--border-interactive); }
 .conversation-list { display: grid; gap: 18px; padding: 0; margin: 0; list-style: none; }
-.conversation-list li { display: grid; grid-template-columns: 32px 1fr; gap: 12px; align-items: start; }
+.conversation-list li { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 12px; align-items: start; }
 .conversation-list li > span {
   width: 32px; height: 32px; display: grid; place-items: center;
   border-radius: 999px; background: var(--primary-soft); color: var(--primary);
@@ -268,7 +270,7 @@
 }
 .plain-list { display: grid; gap: 8px; padding-left: 20px; margin: 0; }
 .category-bars { display: grid; gap: 14px; padding: 0; margin: 0; list-style: none; }
-.category-bars li { display: grid; grid-template-columns: 104px 1fr 44px; gap: 12px; align-items: center; font-size: 14px; }
+.category-bars li { display: grid; grid-template-columns: 112px minmax(0, 1fr) 44px; gap: 12px; align-items: center; font-size: 14px; }
 .category-bars strong { text-align: right; font-variant-numeric: tabular-nums; }
 .category-track { height: 10px; border-radius: 999px; background: var(--diff-soft); overflow: hidden; }
 .category-track span { display: block; height: 100%; border-radius: inherit; background: var(--match); }
@@ -279,7 +281,7 @@
 .compare { display: grid; gap: 10px; }
 .compare-item { border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
 .compare-item > p { font-weight: 650; margin-bottom: 10px; }
-.answers { display: grid; gap: 6px; color: var(--text-secondary); font-size: 14px; }
+.answers { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; color: var(--text-secondary); font-size: 14px; }
 .answer-dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 8px; }
 .dot-a { background: var(--choice-a); }
 .dot-b { background: var(--choice-b); }
@@ -320,11 +322,33 @@
   .options { grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 12px; }
   .option { min-height: 184px; align-content: start; padding: 24px; }
   .option-key { display: block; grid-column: 2; color: var(--text-secondary); font-size: 12px; margin-top: 18px; }
-  .pair-result { grid-template-columns: 360px 1fr; gap: 32px; align-items: start; }
-  .result-summary { position: sticky; top: 24px; }
   .solo-result { max-width: 760px; margin: 0 auto; width: 100%; }
 }
 
 .solo-result .action-bar { flex-wrap: wrap; }
 .solo-result .action-bar .btn-primary { flex-basis: 100%; }
 @media (min-width: 641px) { .solo-result .action-bar .btn-primary { flex-basis: auto; } }
+
+/* 결과 화면 반응형: 2단은 상세 열이 충분한 너비에서만 */
+.result-hero h1 { font-size: clamp(30px, 8vw, 40px); overflow-wrap: anywhere; }
+.lead, .answers span, .highlight-card p, .compare-item > p { overflow-wrap: anywhere; }
+.badge { white-space: nowrap; }
+.taste-chips li { max-width: 100%; overflow-wrap: anywhere; }
+@media (max-width: 480px) {
+  .category-bars li { grid-template-columns: 84px minmax(0, 1fr) 40px; gap: 10px; font-size: 13px; }
+}
+@media (max-width: 400px) {
+  .result-hero, .detail-card { padding: 22px 18px; }
+  .result-hero h1 { font-size: 28px; }
+}
+@media (min-width: 1024px) {
+  .pair-result {
+    max-width: none;
+    grid-template-columns: 340px minmax(0, 1fr);
+    gap: 28px;
+    align-items: start;
+  }
+}
+@media (min-width: 1280px) {
+  .pair-result { grid-template-columns: 360px minmax(0, 1fr); gap: 32px; }
+}

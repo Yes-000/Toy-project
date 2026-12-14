@@ -148,7 +148,8 @@
 }
 
 .segmented {
-  display: inline-flex;
+  display: flex;
+  width: min(100%, 420px);
   gap: 4px;
   padding: 4px;
   margin: 16px 0;
@@ -159,9 +160,52 @@
   min-height: 48px;
   border: 0; border-radius: 999px;
   background: transparent; color: var(--text-secondary);
-  padding: 0 16px; font-weight: 650;
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0 8px; font-weight: 650;
+  white-space: nowrap;
 }
 .segmented button[aria-pressed='true'] {
   background: var(--surface); color: var(--text);
   box-shadow: 0 1px 6px rgb(28 35 33 / 12%);
+}
+
+/* 결과/초대 공유 바: 좁은 화면에서도 한 줄 유지, 본문 가림 방지 */
+@media (max-width: 640px) {
+  .action-bar.share-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  }
+  .action-bar.share-actions .btn {
+    min-width: 0;
+    padding-inline: 10px;
+    font-size: 15px;
+    white-space: nowrap;
+  }
+  .action-bar.share-actions .icon { display: none; }
+  .solo-result .action-bar .btn { min-width: 0; padding-inline: 14px; }
+  .app-shell:has(.solo-result) .shell {
+    padding-bottom: calc(176px + env(safe-area-inset-bottom));
+  }
+}
+@media (min-width: 1024px) {
+  .result-summary .share-actions,
+  .result-summary .btn-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .result-summary .share-actions .btn-primary { min-width: 0; }
+}
+@media (max-width: 640px) {
+  .solo-result .action-bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .solo-result .action-bar .btn-primary { grid-column: 1 / -1; }
+  .solo-result .action-bar .btn {
+    min-width: 0;
+    padding-inline: 12px;
+    font-size: 15px;
+    white-space: nowrap;
+  }
 }
