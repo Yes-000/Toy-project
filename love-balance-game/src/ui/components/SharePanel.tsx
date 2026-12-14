@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { COPY } from '../../content/copy';
+import { Icon } from './Chrome';
 
 interface SharePanelProps {
   readonly link: string;
@@ -9,21 +10,36 @@ interface SharePanelProps {
 }
 
 export function SharePanel({ link, shareTitle, shareText, primaryLabel }: SharePanelProps) {
-  const [copied, setCopied] = useState(false);
+  const [status, setStatus] = useState<'idle' | 'copied' | 'failed'>('idle');
+  const [showLink, setShowLink] = useState(false);
 
-  async function copy(): Promise<void> {
+  async function copy(): Promise<boolean> {
     try {
       await navigator.clipboard.writeText(link);
+      setStatus('copied');
+      return true;
     } catch {
-      const textarea = document.createElement('textarea');
-      textarea.value = link;
-      document.body.appendChild(textarea);
-      textarea.select();
-      document.execCommand('copy');
-      textarea.remove();
+      try {
+        const textarea = document.createElement('textarea');
+        textarea.value = link;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        const ok = document.execCommand('copy');
+        textarea.remove();
+        setStatus(ok ? 'copied' : 'failed');
+        if (!ok) setShowLink(true);
+        return ok;
+      } catch {
+        setStatus('failed');
+        setShowLink(true);
+        return false;
+      }
+    } finally {
+      window.setTimeout(() => setStatus('idle'), 2600);
     }
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 2000);
   }
 
   async function share(): Promise<void> {
@@ -31,8 +47,10 @@ export function SharePanel({ link, shareTitle, shareText, primaryLabel }: ShareP
       try {
         await navigator.share({ title: shareTitle, text: shareText, url: link });
         return;
-      } catch {
+      } catch (error) {
         // 사용자가 공유를 취소하면 복사로 대체하지 않는다.
+        if (error instanceof DOMException && error.name === 'AbortError') return;
+        await copy();
         return;
       }
     }
@@ -40,18 +58,43 @@ export function SharePanel({ link, shareTitle, shareText, primaryLabel }: ShareP
   }
 
   return (
-    <div>
-      <div className="link-box" aria-label="공유 링크">{link}</div>
-      <div className="btn-row">
-        <button type="button" className="btn" onClick={() => void share()}>
+    <div className="share-panel">
+      <div className="share-preview">
+        <p className="share-preview-label">{COPY.invitePreviewLabel}</p>
+        <strong>{shareTitle}</strong>
+        <p>{shareText}</p>
+        <p className="share-preview-link" aria-hidden="true">{link}</p>
+      </div>
+      <button
+        type="button"
+        className="link-toggle"
+        aria-expanded={showLink}
+        onClick={() => setShowLink((v) => !v)}
+      >
+        <Icon name="link" />
+        {showLink ? COPY.hideLink : COPY.showLink}
+      </button>
+      {showLink && (
+        <input
+          className="link-input"
+          aria-label={COPY.shareLinkLabel}
+          readOnly
+          value={link}
+          onFocus={(e) => e.currentTarget.select()}
+        />
+      )}
+      <div className="action-bar share-actions">
+        <button type="button" className="btn btn-primary" onClick={() => void share()}>
+          <Icon name="share" />
           {primaryLabel}
         </button>
-        <button type="button" className="btn secondary" onClick={() => void copy()}>
-          {copied ? COPY.copied : COPY.copyLink}
+        <button type="button" className="btn btn-secondary" onClick={() => void copy()}>
+          <Icon name={status === 'copied' ? 'check' : 'copy'} />
+          {status === 'copied' ? COPY.copied : COPY.copyLink}
         </button>
       </div>
-      <p className="sr-only" role="status" aria-live="polite">
-        {copied ? COPY.copied : ''}
+      <p className={`status-message${status === 'failed' ? ' is-error' : ''}`} role="status" aria-live="polite">
+        {status === 'copied' ? COPY.copied : status === 'failed' ? COPY.copyFailed : ''}
       </p>
     </div>
   );
