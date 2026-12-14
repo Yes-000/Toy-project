@@ -1,0 +1,1043 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>연애 밸런스 미니게임</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#eceef1; --surface:#ffffff; --ink:#1c2430; --sub:#68727f; --faint:#98a1ad;
+    --line:#d8dde3;
+    --a-bg:#2e3d52; --a-bg2:#243145; --a-ink:#f2f5f9; --a-sub:#a9b8ca; --a-accent:#8fb4dd;
+    --b-bg:#f7f6f3; --b-bg2:#efede8; --b-ink:#232a34; --b-sub:#7a7f87; --b-accent:#5b6b7f;
+    --accent:#3d5a80; --good:#2f7d5c; --radius:14px;
+    --shadow:0 10px 30px rgba(28,36,48,.10);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#14171c; --surface:#1d2128; --ink:#e7ebf0; --sub:#9aa4b1; --faint:#6b7480;
+      --line:#2e343e;
+      --a-bg:#31445f; --a-bg2:#27374e; --a-ink:#eef3f9; --a-sub:#a9bcd2; --a-accent:#9dc0e6;
+      --b-bg:#262a31; --b-bg2:#20242b; --b-ink:#e7ebf0; --b-sub:#9aa4b1; --b-accent:#b6c2d1;
+      --accent:#93a9c4; --good:#5cb894; --shadow:0 10px 30px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Pretendard Variable",Pretendard,system-ui,-apple-system,sans-serif;
+    color:var(--ink); background:var(--bg); min-height:100dvh;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+    overflow-x:hidden; -webkit-tap-highlight-color:transparent;
+  }
+  button{font-family:inherit;cursor:pointer;color:inherit}
+  button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  .mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+  @media (prefers-reduced-motion: reduce){*{transition:none!important;animation-duration:.01ms!important}}
+
+  main{max-width:880px;margin:0 auto;padding:18px 18px 44px}
+  .topbar{display:flex;align-items:center;gap:10px}
+  .brand{font-family:"IBM Plex Mono",monospace;font-size:12px;font-weight:600;letter-spacing:.14em;color:var(--sub)}
+  .brand b{color:var(--ink)}
+  .pill{margin-left:auto;border:1px solid var(--line);background:var(--surface);color:var(--sub);
+    border-radius:999px;padding:7px 14px;font-size:13px;font-weight:600;min-height:36px}
+  .pill + .pill{margin-left:0}
+  #homeBtn{margin-left:0}
+  .pill:active{transform:scale(.96)}
+
+  .screen{display:none}
+  .screen.on{display:block;animation:rise .32s ease}
+  @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+  /* ---------- 시작 ---------- */
+  .hero{padding:34px 2px 6px}
+  .hero .kicker{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.16em;color:var(--faint);font-weight:600}
+  h1{font-size:clamp(34px,8.5vw,56px);line-height:1.12;letter-spacing:-.03em;font-weight:800;margin:12px 0 12px}
+  h1 .thin{color:var(--faint);font-weight:700}
+  .lead{color:var(--sub);font-size:16px;line-height:1.65;margin:0;max-width:520px}
+  .lead b{color:var(--ink)}
+  .meta-row{display:flex;gap:18px;flex-wrap:wrap;margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+  .meta-row div{font-size:13px;color:var(--sub)}
+  .meta-row b{display:block;font-family:"IBM Plex Mono",monospace;font-size:19px;color:var(--ink);font-weight:600}
+
+  .setup{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:22px;margin-top:26px}
+  .label{font-size:13px;font-weight:700;letter-spacing:.02em;color:var(--sub);margin:20px 0 10px}
+  .label:first-child{margin-top:0}
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:var(--bg);border:1px solid var(--line);
+    border-radius:12px;padding:5px}
+  .seg button{border:none;background:transparent;border-radius:8px;padding:13px 8px;text-align:center;transition:.15s}
+  .seg .t{font-size:17px;font-weight:800;display:block}
+  .seg .d{font-size:12.5px;color:var(--sub);display:block;margin-top:2px;line-height:1.45}
+  .seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg);box-shadow:0 4px 14px rgba(28,36,48,.18)}
+  .seg button[aria-pressed="true"] .d{color:var(--faint)}
+  .names{display:none;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+  .names.show{display:grid}
+  .names label{font-size:12.5px;font-weight:700;color:var(--sub)}
+  .names input{width:100%;margin-top:6px;padding:12px 14px;border-radius:10px;font-size:16px;
+    border:1px solid var(--line);background:var(--bg);color:var(--ink);font-family:inherit}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;
+    padding:10px 17px;font-size:14.5px;font-weight:700;transition:.15s;min-height:42px}
+  .chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+  @media (prefers-color-scheme: dark){.chip[aria-pressed="true"]{color:#14171c}}
+  .start{width:100%;margin-top:26px;border:none;border-radius:12px;padding:18px;
+    background:var(--ink);color:var(--bg);font-size:18px;font-weight:800;letter-spacing:-.01em;transition:.15s}
+  .start:active{transform:scale(.985)}
+  .hint{text-align:center;color:var(--faint);font-size:13px;margin-top:14px;line-height:1.6}
+  kbd{font-family:"IBM Plex Mono",monospace;font-size:11px;border:1px solid var(--line);border-bottom-width:2px;
+    border-radius:5px;padding:1px 6px;background:var(--surface);color:var(--sub)}
+
+  /* ---------- 게임 ---------- */
+  .game-head{display:flex;align-items:center;gap:14px;margin:16px 0 14px}
+  .qnum{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:15px;white-space:nowrap}
+  .qnum span{color:var(--faint)}
+  .bar{flex:1;height:5px;border-radius:99px;background:var(--line);overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .5s cubic-bezier(.2,.8,.3,1)}
+  .timer{font-family:"IBM Plex Mono",monospace;font-size:14px;color:var(--faint);white-space:nowrap;font-weight:600}
+  .timer.hot{color:var(--accent)}
+  .turn-line{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .cat-tag{font-family:"IBM Plex Mono",monospace;font-size:11.5px;font-weight:600;letter-spacing:.12em;
+    color:var(--sub);border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 11px}
+  .turn{font-size:14.5px;font-weight:700;color:var(--sub)}
+  .turn b{color:var(--ink)}
+  .question{font-size:clamp(25px,6vw,38px);font-weight:800;letter-spacing:-.025em;line-height:1.28;
+    margin:14px 0 18px;min-height:2.56em;display:flex;align-items:flex-end}
+  .question.pop{animation:qpop .38s cubic-bezier(.2,.9,.3,1.2)}
+  @keyframes qpop{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+
+  .vs-wrap{position:relative;display:flex;flex-direction:column;gap:0;height:min(56dvh,520px);min-height:400px;
+    border-radius:18px;overflow:hidden;box-shadow:var(--shadow);border:1px solid var(--line)}
+  .choice{flex:1;border:none;text-align:left;position:relative;padding:26px 26px 22px;
+    display:flex;flex-direction:column;justify-content:center;gap:8px;
+    transition:flex .55s cubic-bezier(.25,.9,.25,1), filter .3s, opacity .3s;overflow:hidden}
+  .choice.ca{background:linear-gradient(150deg,var(--a-bg),var(--a-bg2));color:var(--a-ink)}
+  .choice.cb{background:linear-gradient(150deg,var(--b-bg),var(--b-bg2));color:var(--b-ink)}
+  .choice .letter{font-family:"IBM Plex Mono",monospace;font-size:13px;font-weight:600;letter-spacing:.18em;opacity:.75}
+  .choice.ca .letter{color:var(--a-accent)} .choice.cb .letter{color:var(--b-accent)}
+  .choice .txt{font-size:clamp(23px,5.6vw,34px);font-weight:800;letter-spacing:-.025em;line-height:1.3;max-width:92%}
+  .choice .sub{font-size:14.5px;line-height:1.55;max-width:88%}
+  .choice.ca .sub{color:var(--a-sub)} .choice.cb .sub{color:var(--b-sub)}
+  .choice:not(:disabled):hover{flex:1.14}
+  .choice:not(:disabled):active{filter:brightness(1.06)}
+  .choice.picked{flex:1.55}
+  .choice.dim{flex:.72;opacity:.55;filter:saturate(.55)}
+  .choice:disabled{cursor:default}
+  .pct{margin-top:10px;opacity:0;transform:translateY(8px);transition:.45s .12s ease;pointer-events:none}
+  .choice.revealed .pct{opacity:1;transform:none}
+  .pct .num{font-family:"IBM Plex Mono",monospace;font-size:clamp(30px,7vw,44px);font-weight:600;line-height:1}
+  .pct .num small{font-size:.5em;opacity:.7}
+  .pct .track{height:6px;border-radius:99px;margin-top:10px;max-width:340px;overflow:hidden;
+    background:rgba(127,140,155,.28)}
+  .pct .track i{display:block;height:100%;width:0;border-radius:99px;transition:width .8s cubic-bezier(.2,.8,.3,1) .15s}
+  .choice.ca .track i{background:var(--a-accent)} .choice.cb .track i{background:var(--b-accent)}
+  .pct .badge{display:inline-block;margin-top:10px;font-size:12px;font-weight:800;letter-spacing:.04em;
+    border:1px solid currentColor;border-radius:999px;padding:3px 10px;opacity:.9}
+  .vs{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;
+    width:56px;height:56px;border-radius:50%;background:var(--surface);color:var(--ink);
+    font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:16px;letter-spacing:.06em;
+    display:flex;align-items:center;justify-content:center;
+    border:1px solid var(--line);box-shadow:0 8px 24px rgba(28,36,48,.22);
+    transition:transform .4s cubic-bezier(.2,.9,.3,1.4),opacity .3s;pointer-events:none}
+  .vs-wrap.decided .vs{transform:translate(-50%,-50%) scale(.72);opacity:.85}
+  @media(min-width:680px){
+    .vs-wrap{flex-direction:row;height:min(52dvh,480px)}
+    .choice{padding:34px 36px}
+    .question{min-height:1.28em;align-items:center}
+  }
+  .under{display:flex;align-items:center;gap:12px;margin-top:16px;min-height:52px}
+  .comment{flex:1;font-size:15.5px;line-height:1.6;font-weight:600;color:var(--sub)}
+  .comment b{color:var(--ink)}
+  .comment .pct-note{display:block;font-size:12px;color:var(--faint);font-weight:500;margin-top:2px}
+  .skip{background:none;border:none;color:var(--faint);font-size:13.5px;font-weight:700;
+    text-decoration:underline;text-underline-offset:3px;padding:10px 6px;white-space:nowrap}
+  .autobar{height:3px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:6px;opacity:0}
+  .autobar.on{opacity:1}
+  .autobar i{display:block;height:100%;background:var(--accent);width:100%;transform-origin:left}
+
+  /* ---------- 넘기기 / 공개 ---------- */
+  .center-card{text-align:center;padding:64px 10px 10px}
+  .center-card .mark{font-family:"IBM Plex Mono",monospace;font-size:13px;letter-spacing:.2em;color:var(--faint);font-weight:600}
+  .center-card h2{font-size:clamp(28px,7vw,40px);font-weight:800;letter-spacing:-.025em;margin:16px 0 10px;line-height:1.3}
+  .center-card p{color:var(--sub);line-height:1.7;margin:0 auto;max-width:420px;font-size:15.5px}
+  .center-card .start{max-width:420px;margin-left:auto;margin-right:auto;display:block}
+  .countdown{font-family:"IBM Plex Mono",monospace;font-size:88px;font-weight:600;line-height:1;margin:26px 0 6px;color:var(--accent)}
+  .countdown.tick{animation:tick .45s ease}
+  @keyframes tick{from{transform:scale(1.35);opacity:.3}to{transform:scale(1);opacity:1}}
+
+  .reveal-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}
+  .reveal-card{border-radius:16px;padding:24px 20px;min-height:190px;display:flex;flex-direction:column;gap:8px;
+    border:1px solid var(--line);animation:flip .55s cubic-bezier(.2,.9,.3,1.15) both}
+  .reveal-card.r2{animation-delay:.14s}
+  @keyframes flip{from{opacity:0;transform:perspective(700px) rotateY(38deg) translateY(12px)}to{opacity:1;transform:none}}
+  .reveal-card.r1{background:linear-gradient(150deg,var(--a-bg),var(--a-bg2));color:var(--a-ink)}
+  .reveal-card.r2{background:linear-gradient(150deg,var(--b-bg),var(--b-bg2));color:var(--b-ink)}
+  .reveal-card .nm{font-family:"IBM Plex Mono",monospace;font-size:12px;font-weight:600;letter-spacing:.14em;opacity:.8}
+  .reveal-card .side{font-family:"IBM Plex Mono",monospace;font-size:44px;font-weight:600;line-height:1;margin-top:6px}
+  .reveal-card .txt{font-size:18px;font-weight:800;line-height:1.4;letter-spacing:-.02em}
+  .match-banner{margin-top:16px;border-radius:16px;padding:22px;text-align:center;
+    background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow);
+    animation:rise .45s .25s ease both}
+  .match-banner .big{font-size:clamp(26px,6.5vw,36px);font-weight:800;letter-spacing:-.025em}
+  .match-banner .big .m{color:var(--good)} .match-banner .big .d{color:var(--accent)}
+  .match-banner p{color:var(--sub);margin:8px 0 0;line-height:1.65;font-size:15px}
+  .match-banner .streak{font-family:"IBM Plex Mono",monospace;font-size:12.5px;font-weight:600;
+    letter-spacing:.1em;color:var(--faint);margin-top:12px}
+  .next{width:100%;margin-top:16px;border:none;border-radius:12px;padding:17px;
+    background:var(--ink);color:var(--bg);font-size:17px;font-weight:800}
+  .next:active{transform:scale(.985)}
+
+  /* ---------- 결과 ---------- */
+  .result-card{margin-top:22px;border-radius:20px;overflow:hidden;border:1px solid var(--line);
+    background:var(--surface);box-shadow:var(--shadow)}
+  .rc-head{background:linear-gradient(150deg,var(--a-bg),var(--a-bg2));color:var(--a-ink);padding:30px 28px 26px}
+  .rc-head .kicker{font-family:"IBM Plex Mono",monospace;font-size:11.5px;letter-spacing:.18em;color:var(--a-accent);font-weight:600}
+  .rc-score{font-family:"IBM Plex Mono",monospace;font-size:clamp(56px,15vw,84px);font-weight:600;line-height:1.05;margin-top:8px}
+  .rc-score small{font-size:.38em;color:var(--a-sub)}
+  .rc-title{font-size:clamp(27px,7vw,38px);font-weight:800;letter-spacing:-.025em;line-height:1.25;margin-top:4px}
+  .rc-desc{color:var(--a-sub);line-height:1.7;font-size:15px;margin:12px 0 0;max-width:560px}
+  .rc-tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:18px}
+  .rc-tags span{border:1px solid rgba(169,184,202,.5);color:var(--a-ink);border-radius:999px;
+    padding:5px 13px;font-size:13px;font-weight:700}
+  .rc-body{padding:24px 28px 28px}
+  .axis{margin-bottom:16px}
+  .axis .row{display:flex;justify-content:space-between;font-size:13.5px;font-weight:700;margin-bottom:7px}
+  .axis .row .val{font-family:"IBM Plex Mono",monospace;color:var(--sub);font-weight:600}
+  .axis .track{height:8px;border-radius:99px;background:var(--bg);border:1px solid var(--line);overflow:hidden}
+  .axis .track i{display:block;height:100%;width:0;background:var(--accent);border-radius:99px;
+    transition:width 1s cubic-bezier(.2,.8,.3,1) .2s}
+  .stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:22px}
+  .stat{border:1px solid var(--line);border-radius:12px;padding:15px 14px;background:var(--bg)}
+  .stat .v{font-family:"IBM Plex Mono",monospace;font-size:21px;font-weight:600;line-height:1.15}
+  .stat .k{font-size:12px;color:var(--sub);font-weight:700;margin-top:5px;line-height:1.45}
+  @media(max-width:520px){.stat-grid{grid-template-columns:1fr 1fr}.stat:last-child{grid-column:span 2}}
+  .reco{margin-top:22px;border-top:1px dashed var(--line);padding-top:20px}
+  .reco h3{font-size:16px;font-weight:800;margin:0 0 8px}
+  .reco p{color:var(--sub);line-height:1.7;font-size:14.5px;margin:0}
+  .reco p b{color:var(--ink)}
+  details.recap{margin-top:18px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius)}
+  details.recap summary{padding:18px 22px;font-weight:800;font-size:16px;cursor:pointer;list-style:none}
+  details.recap summary::-webkit-details-marker{display:none}
+  details.recap summary::after{content:"+";float:right;font-family:"IBM Plex Mono",monospace;color:var(--faint)}
+  details.recap[open] summary::after{content:"–"}
+  .recap-list{padding:0 22px 10px}
+  .recap-row{padding:13px 0;border-top:1px dashed var(--line)}
+  .recap-q{font-size:13.5px;color:var(--sub);font-weight:600;line-height:1.55}
+  .recap-a{font-size:15px;font-weight:700;line-height:1.6;margin-top:3px}
+  .recap-a .same{color:var(--good)} .recap-a .diff{color:var(--accent)}
+  .recap-a .side{font-family:"IBM Plex Mono",monospace;font-size:12px;font-weight:600;color:var(--faint);margin-right:6px}
+  .actions{display:grid;gap:10px;margin-top:20px}
+  @media(min-width:680px){.actions{grid-template-columns:1fr 1fr}.actions .wide{grid-column:span 2}}
+  .btn-main{border:none;border-radius:12px;padding:16px;background:var(--ink);color:var(--bg);font-size:16.5px;font-weight:800}
+  .btn-sub{border:1px solid var(--line);border-radius:12px;padding:15px;background:var(--surface);font-size:16px;font-weight:800}
+  .btn-main:active,.btn-sub:active{transform:scale(.985)}
+  .dot{position:fixed;pointer-events:none;z-index:50;border-radius:50%}
+  .toast{position:fixed;left:50%;bottom:calc(26px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translate(-50%,80px);background:var(--ink);color:var(--bg);padding:13px 22px;border-radius:999px;
+    font-weight:700;font-size:14.5px;z-index:60;transition:transform .35s ease;box-shadow:var(--shadow);
+    white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+  .toast.on{transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<main>
+  <div class="topbar">
+    <button class="pill" id="homeBtn" type="button" style="display:none">← 처음</button>
+    <span class="brand"><b>BALANCE</b> / LOVE</span>
+    <button class="pill" id="soundBtn" type="button" aria-pressed="true">소리 켜짐</button>
+  </div>
+
+  <!-- 시작 -->
+  <section class="screen on" id="scr-start">
+    <div class="hero">
+      <div class="kicker">둘 중 하나만 고르세요</div>
+      <h1>달달한 연애<br>밸런스 <span class="thin">게임</span></h1>
+      <p class="lead">싸움 날 질문은 없습니다. <b>달달하거나, 재밌거나, 설레는</b> 선택만 모았어요.
+        고민은 짧게, 선택은 과감하게. 끝나면 당신의 연애 타입이 공개됩니다.</p>
+      <div class="meta-row">
+        <div><b>60</b>질문</div>
+        <div><b>2분</b>평균 플레이</div>
+        <div><b>A / B</b>선택 비율 공개</div>
+      </div>
+    </div>
+
+    <div class="setup">
+      <div class="label">누구랑 할까요?</div>
+      <div class="seg" role="group" aria-label="플레이 방식">
+        <button id="modeSolo" type="button" aria-pressed="true">
+          <span class="t">혼자 하기</span><span class="d">내 연애 타입 알아보기</span>
+        </button>
+        <button id="modeDuo" type="button" aria-pressed="false">
+          <span class="t">둘이 하기</span><span class="d">몰래 고르고 동시 공개</span>
+        </button>
+      </div>
+      <div class="names" id="names">
+        <label>첫 번째 사람<input id="name1" type="text" maxlength="8" placeholder="이름 (예: 지민)" autocomplete="off"></label>
+        <label>두 번째 사람<input id="name2" type="text" maxlength="8" placeholder="이름 (예: 준호)" autocomplete="off"></label>
+      </div>
+
+      <div class="label">어떤 질문으로 할까요?</div>
+      <div class="chips" id="catChips" role="group" aria-label="질문 종류">
+        <button class="chip" type="button" data-cat="all" aria-pressed="true">전부 섞기</button>
+        <button class="chip" type="button" data-cat="sweet" aria-pressed="false">달달</button>
+        <button class="chip" type="button" data-cat="fun" aria-pressed="false">재밌는</button>
+        <button class="chip" type="button" data-cat="flutter" aria-pressed="false">설렘</button>
+      </div>
+
+      <div class="label">몇 문제 할까요?</div>
+      <div class="chips" id="roundChips" role="group" aria-label="문제 수">
+        <button class="chip" type="button" data-rounds="5" aria-pressed="false">5문제 · 가볍게</button>
+        <button class="chip" type="button" data-rounds="10" aria-pressed="true">10문제 · 딱 좋아</button>
+        <button class="chip" type="button" data-rounds="15" aria-pressed="false">15문제 · 제대로</button>
+      </div>
+
+      <button class="start" id="startBtn" type="button">게임 시작하기</button>
+      <p class="hint" id="startHint">고르면 예상 선택 비율이 바로 공개되고 자동으로 넘어가요.<br>
+        키보드 <kbd>←</kbd> <kbd>→</kbd> 로도 고를 수 있어요.</p>
+    </div>
+  </section>
+
+  <!-- 게임 -->
+  <section class="screen" id="scr-game">
+    <div class="game-head">
+      <div class="qnum" id="countTxt">01<span> / 10</span></div>
+      <div class="bar"><i id="barFill"></i></div>
+      <div class="timer" id="timerTxt">00:00</div>
+    </div>
+    <div class="turn-line">
+      <span class="cat-tag" id="catTag">달달</span>
+      <span class="turn" id="turnTxt"></span>
+    </div>
+    <h2 class="question" id="qTxt"></h2>
+    <div class="vs-wrap" id="vsWrap">
+      <button class="choice ca" id="choiceA" type="button">
+        <span class="letter">A</span>
+        <span class="txt" id="txtA"></span>
+        <span class="sub" id="subA"></span>
+        <span class="pct"><span class="num" id="pctA"></span>
+          <span class="track"><i id="pctBarA"></i></span>
+          <span class="badge" id="badgeA"></span></span>
+      </button>
+      <div class="vs" aria-hidden="true">VS</div>
+      <button class="choice cb" id="choiceB" type="button">
+        <span class="letter">B</span>
+        <span class="txt" id="txtB"></span>
+        <span class="sub" id="subB"></span>
+        <span class="pct"><span class="num" id="pctB"></span>
+          <span class="track"><i id="pctBarB"></i></span>
+          <span class="badge" id="badgeB"></span></span>
+      </button>
+    </div>
+    <div class="under">
+      <div class="comment" id="comment" aria-live="polite">마음이 먼저 가는 쪽을 눌러 보세요.</div>
+      <button class="skip" id="skipBtn" type="button">다른 질문 받기</button>
+    </div>
+    <div class="autobar" id="autobar"><i id="autobarFill"></i></div>
+  </section>
+
+  <!-- 폰 넘기기 -->
+  <section class="screen" id="scr-pass">
+    <div class="center-card">
+      <div class="mark">NEXT PLAYER</div>
+      <h2 id="passTitle">선택 완료!</h2>
+      <p id="passDesc">이제 폰을 상대에게 건네주세요.</p>
+      <button class="start" id="passBtn" type="button">준비됐어요</button>
+    </div>
+  </section>
+
+  <!-- 공개 카운트다운 -->
+  <section class="screen" id="scr-count">
+    <div class="center-card">
+      <div class="mark">REVEAL</div>
+      <div class="countdown" id="countNum">3</div>
+      <p>두 사람의 선택을 공개합니다.<br>과연 통했을까요?</p>
+    </div>
+  </section>
+
+  <!-- 공개 -->
+  <section class="screen" id="scr-reveal">
+    <div class="game-head">
+      <div class="qnum" id="countTxt2">01<span> / 10</span></div>
+      <div class="bar"><i id="barFill2"></i></div>
+      <div class="timer" id="syncTxt">SYNC 0%</div>
+    </div>
+    <h2 class="question" id="revealQ" style="min-height:0"></h2>
+    <div class="reveal-grid" id="revealGrid">
+      <div class="reveal-card r1">
+        <div class="nm" id="rName1"></div>
+        <div class="side" id="rSide1"></div>
+        <div class="txt" id="rTxt1"></div>
+      </div>
+      <div class="reveal-card r2">
+        <div class="nm" id="rName2"></div>
+        <div class="side" id="rSide2"></div>
+        <div class="txt" id="rTxt2"></div>
+      </div>
+    </div>
+    <div class="match-banner">
+      <div class="big" id="matchTitle"></div>
+      <p id="revealComment" aria-live="polite"></p>
+      <div class="streak" id="streakTxt"></div>
+    </div>
+    <button class="next" id="revealNext" type="button">다음 질문 →</button>
+  </section>
+
+  <!-- 결과 -->
+  <section class="screen" id="scr-result">
+    <div class="result-card">
+      <div class="rc-head">
+        <div class="kicker" id="resKicker">YOUR TYPE</div>
+        <div class="rc-score" id="resScore"></div>
+        <div class="rc-title" id="resTitle"></div>
+        <p class="rc-desc" id="resDesc"></p>
+        <div class="rc-tags" id="resTags"></div>
+      </div>
+      <div class="rc-body">
+        <div id="axisWrap"></div>
+        <div class="stat-grid" id="statGrid"></div>
+        <div class="reco">
+          <h3 id="recoTitle">추천 데이트 코스</h3>
+          <p id="recoDesc"></p>
+        </div>
+      </div>
+    </div>
+    <details class="recap">
+      <summary id="recapTitle">선택 돌아보기</summary>
+      <div class="recap-list" id="recapList"></div>
+    </details>
+    <div class="actions">
+      <button class="btn-main wide" id="againBtn" type="button">같은 방식으로 한 판 더</button>
+      <button class="btn-sub" id="copyBtn" type="button">결과 복사하기</button>
+      <button class="btn-sub" id="pngBtn" type="button">결과 카드 저장</button>
+      <button class="btn-sub wide" id="homeBtn2" type="button">처음으로 돌아가기</button>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+/* [종류, 질문, A, A설명, B, B설명, A코멘트, B코멘트] */
+var Q = [
+/* 달달 */
+["sweet","데이트가 끝나고 집에 가기 아쉬운 밤","편의점 아이스크림 하나 더","핑계 삼아 30분 더 같이 있기","동네 한 바퀴 천천히 산책","손잡고 걷다 보면 집이 멀어져요","아이스크림 하나로 데이트 연장 성공. 그 핑계, 다들 알죠.","산책이 길어질수록 이야기도 길어지는 법이죠."],
+["sweet","선물로 받으면 더 행복한 건?","진심 가득한 손편지","몇 번이고 다시 읽게 되는 보물","깜짝 꽃다발","받는 순간 얼굴에 꽃이 피어요","손편지는 유효기간이 없는 선물이죠.","꽃보다 더 활짝 피는 건 받는 사람 표정."],
+["sweet","추운 날, 더 설레는 건?","손잡고 주머니에 쏙 넣기","주머니 속 온기가 그대로 전해져요","따뜻한 음료 슬쩍 건네기","말보다 따뜻한 한 잔의 배려","주머니 하나에 손 두 개, 거리가 사라져요.","내 취향을 기억해 주는 게 진짜 감동이죠."],
+["sweet","기념일, 어떻게 보낼까요?","둘만의 작은 홈파티","집에서만 만들 수 있는 우리만의 추억","근사한 곳에서 외식","오늘은 주인공처럼 대접받는 날","홈파티의 마무리는 역시 소파에서 영화죠.","예약부터 설레는 게 기념일 외식의 맛."],
+["sweet","잠들기 전 루틴은?","통화하다 스르르 잠들기","목소리 들으며 잠드는 게 제일 달달해요","길고 다정한 굿나잇 메시지","아침에 다시 읽으면 또 설레요","잠든 숨소리까지 듣는 사이라니, 이미 가족급.","굿나잇 메시지는 내일의 아침 인사까지 예약이죠."],
+["sweet","손잡는 방식은?","깍지 꼭 끼고 걷기","놓지 않겠다는 마음이 느껴져요","팔짱 끼고 바짝 붙어 걷기","거리 제로, 설렘은 최대치","깍지는 한 번 끼면 빼기 싫어지는 마법.","팔짱은 걷는 내내 의지하게 되는 안정감."],
+["sweet","힘들었던 날, 위로받는 법은?","말없이 꼭 안아 주기","포옹 한 번에 하루 피로가 녹아요","맛있는 거 사 주기","당 충전이 곧 마음 충전이죠","말이 필요 없는 위로, 그게 제일 깊어요.","힘든 날의 디저트는 처방전이나 마찬가지."],
+["sweet","아침에 듣고 싶은 한마디는?","“잘 잤어? 보고 싶었어”","아침부터 기분 좋아지는 마법의 말","“오늘도 반짝이네”","하루 종일 거울 볼 때마다 생각나요","보고 싶었다는 말은 아침을 여는 열쇠죠.","칭찬 한마디에 하루 자신감이 충전돼요."],
+["sweet","깜짝 서프라이즈, 뭐가 좋아요?","몰래 데리러 와 있기","기다리고 있는 모습에 심장 쿵","좋아하는 간식 사 오기","취향을 기억해 주는 게 진짜 감동","예상 못 한 등장만큼 설레는 건 없어요.","말 안 해도 아는 사이, 그게 찐이죠."],
+["sweet","마지막 디저트 한 조각이 남았다면","반으로 나눠 먹기","나눠 먹으면 맛도 행복도 두 배","양보하고 한 입만 얻어먹기","한 입이 제일 맛있는 법이죠","반반 나눈 디저트, 사랑도 반반이 아니길.","양보의 대가로 얻는 한 입이 꿀맛인 거 아시죠."],
+["sweet","같이 나이 들어가면 하고 싶은 건?","손잡고 동네 산책하기","천천히, 오래오래 함께하는 그림","새로운 취미 같이 배우기","몇 살이 돼도 처음은 설레니까요","산책 코스가 곧 우리 인생 코스가 되겠네요.","같이 배우면 서툰 모습까지 추억이 돼요."],
+["sweet","포옹 스타일은?","오래오래 꼭 안기","시간이 멈췄으면 하는 포옹","자주자주 짧게 안기","하루에도 몇 번씩 충전 완료","긴 포옹은 말보다 많은 걸 전해요.","짧은 포옹이 쌓이면 하루가 따뜻해져요."],
+["sweet","생일 축하 방식은?","12시 땡, 제일 먼저 축하하기","하루의 시작부터 주인공이 되는 기분","하루 종일 작은 서프라이즈","행복이 하루 종일 이어지는 선택","1등 축하에는 그만큼의 마음이 담겨 있죠.","작은 서프라이즈가 쌓이면 큰 감동이 돼요."],
+["sweet","커플템을 맞춘다면?","커플 후드티","보는 사람마다 부러워할 조합","커플 키링","볼 때마다 상대가 생각나는 작은 설렘","후드티 커플은 사진 찍으면 바로 인생샷.","키링은 매일 여는 문마다 설렘이 달려 있어요."],
+["sweet","첫 데이트 장소를 다시 간다면?","그때 그 장소 그대로","그날의 설렘이 그대로 되살아나요","우리만의 새 장소 찾기","추억은 계속 새로 만드는 거니까요","같은 자리, 같은 메뉴, 다른 깊이의 우리.","새 장소가 또 하나의 첫 데이트가 돼요."],
+["sweet","비 오는 날 데이트는?","우산 하나 나눠 쓰고 어깨 딱 붙기","비 오는 날이 기다려지는 이유","카페 창가에서 비 그칠 때까지 수다","빗소리 배경음악에 수다가 술술","어깨가 젖어도 마음은 뽀송한 선택.","비 그칠 때까지, 시간이 멈췄으면 하는 순간."],
+["sweet","상대가 아플 때 해 주고 싶은 건?","죽 끓여서 문 앞에 두고 오기","말없이 챙기는 정성이 제일 커요","약이랑 간식 사서 직접 가기","얼굴 보고 확인해야 마음이 놓이죠","문 앞의 죽 한 그릇, 그게 사랑의 배달이죠.","아플 때 와 주는 사람은 평생 못 잊어요."],
+["sweet","사진첩에서 제일 소중한 사진은?","둘 다 빵 터져서 웃는 사진","표정이 제일 솔직한 순간","예쁘게 차려입고 찍은 사진","그날의 설렘이 그대로 담겨 있어요","웃는 사진은 볼 때마다 같이 웃게 돼요.","차려입은 날의 사진은 액자에 걸어 두고 싶죠."],
+["sweet","헤어지기 전 마지막 인사는?","한 번 더 꼭 안고 헤어지기","내일까지 버티는 충전 시간","뒤돌아보며 손 흔들기","안 보일 때까지 흔드는 그 손","포옹으로 마무리하면 하루가 완성돼요.","뒤돌아보는 순간까지가 데이트죠."],
+["sweet","둘만의 기념일을 만든다면?","처음 손잡은 날","그날의 떨림을 매년 다시 느끼기","처음 같이 여행 간 날","설렘이 폭발했던 그 하루","손잡은 날을 기억하는 섬세함, 반칙이에요.","여행 기념일은 매년 여행 핑계가 생기죠."],
+
+/* 재밌는 */
+["fun","초능력이 하나 생긴다면?","상대 꿈에 놀러 가기","꿈속에서도 데이트하는 사이","텔레파시로 간식 주문하기","말 안 해도 간식이 도착하는 행복","꿈에서도 만나면 24시간 붙어 있는 셈이죠.","텔레파시 간식은 연애의 최종 진화형."],
+["fun","노래방에 가면?","듀엣곡 신나게 부르기","음정보다 호흡이 중요한 법이죠","서로에게 세레나데 불러 주기","부끄러운데 자꾸 듣고 싶은 그 노래","듀엣은 호흡이 맞으면 그게 사랑 고백.","세레나데는 부르는 사람도 듣는 사람도 두근두근."],
+["fun","놀이공원에서는?","관람차에서 야경 보기","꼭대기에서 보는 야경은 반칙이에요","롤러코스터 손잡고 타기","무서운데 손은 절대 안 놓는 사이","관람차 꼭대기에서는 시간이 느리게 가요.","무서움을 나눠 가지면 용기가 두 배."],
+["fun","같이 게임하면?","협동해서 보스 잡기","팀워크가 곧 애정 테스트","대결해서 진 사람 간식 사기","간식 내기면 승부욕이 불타올라요","협동 게임은 서로를 살리는 재미죠.","간식 내기 대결, 져도 이겨도 맛있는 결과."],
+["fun","집 데이트, 뭐 할까요?","같이 요리하다 난장판 되기","맛보다 과정이 추억이 되는 요리","배달 시켜 영화 마라톤","담요 덮고 영화 세 편 연속 재생","난장판 요리가 제일 맛있는 추억이 돼요.","영화 마라톤의 진짜 주인공은 배달 음식."],
+["fun","둘이서 해 보면 재밌는 건?","서로 닮은 동물 정해 주기","듣고 빵 터지는 재미","커플 밈 사진 만들기","둘만 아는 짤이 계속 쌓여요","닮은 동물 논쟁은 밤새 해도 안 끝나요.","둘만 아는 짤은 평생 웃음 보장."],
+["fun","춤추자고 하면?","거실에서 막춤 배틀","웃다가 배 아픈 게 최고의 데이트","느린 음악에 살랑살랑","영화 한 장면 같은 순간 완성","막춤 배틀은 자존심을 버릴수록 재밌죠.","느린 춤은 거실이 무도회장이 되는 마법."],
+["fun","편의점 털기 미션!","신상 간식 전부 도전하기","신상 탐험대 결성 완료","각자 최애 간식 소개하기","취향 공유가 곧 친해지는 지름길","신상 도전은 실패해도 웃긴 게 매력.","최애 간식 소개는 자기소개보다 솔직해요."],
+["fun","사진 찍을 때는?","인생네컷 포즈 연구하기","포즈 장인 커플 탄생 예감","길 가다 스냅 사진 찍기","자연스러운 순간이 제일 예쁘죠","포즈 연구하는 진지함이 이미 귀여워요.","스냅 사진은 일상이 화보가 되는 순간."],
+["fun","매운 음식 앞에서는?","같이 땀 흘리며 완주하기","매운맛도 함께면 추억이 돼요","달달한 디저트로 진정시키기","디저트까지가 진짜 코스죠","매운맛 완주는 커플의 작은 승리.","매운 뒤의 달달함, 연애랑 똑같네요."],
+["fun","운동 데이트를 한다면?","산책하며 수다 떨기","걷다 보면 이야기가 끝이 없어요","배드민턴 승부 내기","랠리보다 웃음이 더 많은 경기","산책 수다는 운동인지 데이트인지 헷갈려요.","배드민턴 승부는 웃느라 점수를 못 세요."],
+["fun","하루 동안 바꿔 해 본다면?","서로 취미 체험하기","상대의 세계로 놀러 가는 날","서로 최애 음식 먹어 보기","최애 음식 공유는 마음 공유죠","취미 체험은 상대를 새로 알게 되는 날.","최애 음식은 그 사람의 역사나 마찬가지."],
+["fun","장보기 데이트에서는?","카트 밀며 장난치기","마트가 놀이공원이 되는 마법","저녁 메뉴 같이 고르기","메뉴 고르는 시간부터 이미 맛있어요","카트 장난은 어른이 돼도 못 참죠.","메뉴 고르기는 이미 식사의 시작."],
+["fun","문자 스타일은?","이모티콘 폭탄으로 보내기","화면 너머 표정이 다 보여요","짧고 다정하게 보내기","짧은 한마디에 진심이 꾹꾹","이모티콘 폭탄은 애정 표현의 과시죠.","짧고 다정한 문자는 여운이 길어요."],
+["fun","주말 계획은?","계획표 꽉꽉 짜기","알찬 하루가 보장되는 선택","일단 나가서 즉흥으로","어디로 튈지 몰라 더 재밌어요","계획표 커플은 하루를 두 배로 살아요.","즉흥 커플은 예상 못한 추억이 쌓여요."],
+["fun","공방 데이트, 뭘 만들까요?","커플 반지 만들기","손가락 볼 때마다 생각나는 반지","도자기 만들기","세상에 하나뿐인 우리 컵 완성","직접 만든 반지는 명품보다 값지죠.","삐뚤빼뚤한 컵이 제일 애착 가는 법."],
+["fun","둘만의 비밀 신호를 만든다면?","손가락 하트 신호","아무도 모르게 주고받는 설렘","눈빛만으로 통하는 신호","말 안 해도 아는 사이 인증","비밀 신호는 둘만의 언어가 생기는 순간.","눈빛 신호는 고수 커플의 기술이죠."],
+["fun","벌칙을 정한다면 진 사람은?","애교 부리기","평소 못 보던 모습 대공개","간식 사 오기","벌칙인데 모두가 행복한 결과","애교 벌칙은 지는 사람이 이기는 게임.","간식 벌칙은 승자도 패자도 행복해요."],
+["fun","같이 해 보고 싶은 챌린지는?","커플 댄스 챌린지","연습하다 웃겨서 포기할지도","맛집 도장 깨기 챌린지","동네 맛집 전부 정복하기","댄스 챌린지는 연습 과정이 본편이죠.","맛집 도장 깨기는 살찌는 행복."],
+["fun","상대 취향을 맞히는 게임, 자신 있는 건?","최애 메뉴 맞히기","먹는 취향은 이미 외웠죠","최애 노래 맞히기","플레이리스트까지 꿰고 있어요","최애 메뉴를 아는 건 사랑의 기본기.","최애 노래를 아는 건 마음까지 읽는 수준."],
+
+/* 설렘 */
+["flutter","여행을 간다면?","바다 보며 멍때리기","파도 소리만으로 힐링 완료","맛집 투어 다니기","여행의 목적은 먹는 거죠, 인정","바다 멍은 둘이 하면 더 깊어져요.","맛집 투어는 여행 일정의 뼈대죠."],
+["flutter","영화 볼 때 팝콘은?","하나 사서 나눠 먹기","손이 스치는 순간이 포인트","각자 취향대로 들고 보기","취향 존중도 사랑의 기술","팝콘 통에서 손이 스치면 영화보다 설레요.","각자 팝콘은 평화로운 영화 관람의 비결."],
+["flutter","계절 데이트, 뭐가 좋아요?","벚꽃 아래 피크닉","꽃비 아래서 먹는 김밥은 꿀맛","눈 오는 날 핫초코","하얀 세상에서 마시는 따뜻한 한 잔","벚꽃 피크닉은 봄의 공식 데이트죠.","눈 오는 날 핫초코는 겨울의 로망 그 자체."],
+["flutter","밤하늘 보기 좋은 곳은?","한강 돗자리에서 별 보기","돗자리 하나면 어디든 우리 자리","드라이브하며 야경 보기","좋아하는 노래 틀고 달리는 밤","돗자리 위에서는 대화가 깊어져요.","야간 드라이브는 노래 선곡이 반이죠."],
+["flutter","주말 아침은?","늦잠 자고 느긋한 브런치","여유로운 아침이 최고의 선물","일찍 일어나 소풍 가기","아침 햇살 받으며 먹는 도시락","느긋한 브런치는 주말의 사치죠.","아침 소풍은 하루를 길게 쓰는 방법."],
+["flutter","칭찬 방식은?","매일 조금씩 자주 듣기","작은 칭찬이 쌓여 큰 자신감이 돼요","가끔 크게 감동으로 듣기","한 번 들으면 오래오래 기억나요","자주 듣는 칭찬은 일상을 반짝이게 해요.","큰 감동의 칭찬은 평생 간직하게 돼요."],
+["flutter","서로를 부르는 법은?","둘만 아는 귀여운 애칭","애칭 부를 때마다 괜히 웃음이 나요","이름 다정하게 불러 주기","이름 불러 주는 목소리가 제일 좋아요","애칭은 둘만 아는 비밀번호 같아요.","이름을 다정하게 부르는 목소리는 반칙."],
+["flutter","데이트 장소로 끌리는 건?","전시회 천천히 둘러보기","작품 보며 나누는 이야기가 깊어져요","동물원에서 귀여움 충전하기","귀여운 거 보면 서로 닮아 보여요","전시회 데이트는 대화의 질이 달라요.","동물원에서는 둘 다 아이가 돼요."],
+["flutter","여행 숙소 취향은?","오션뷰에서 파도 소리 듣기","눈 뜨자마자 바다가 보이는 아침","숲속 감성 숙소에서 쉬기","초록 속에서 푹 쉬는 힐링 여행","오션뷰 아침은 알람이 필요 없어요.","숲속 숙소는 시간까지 느리게 흘러요."],
+["flutter","노래 공유 방식은?","플레이리스트 만들어 주기","곡 하나하나에 마음이 담겨 있어요","드라이브하며 같이 듣기","같이 따라 부르면 그게 콘서트죠","플레이리스트는 곡 순서까지 고백이에요.","같이 부르는 노래는 추억이 음원으로 남아요."],
+["flutter","일상 공유 방식은?","사진으로 순간순간 공유하기","사진 한 장에 하루가 전해져요","짧은 통화 자주 하기","목소리 들으면 피로가 풀려요","사진 공유는 함께 있는 기분을 줘요.","짧은 통화는 하루의 쉼표 같은 시간."],
+["flutter","미래의 우리 집에는?","베란다 작은 정원","초록이 자라는 만큼 사랑도 자라요","영화 보는 방","매일 밤이 영화관 데이트","정원을 가꾸는 건 미래를 가꾸는 일.","영화 방이 있으면 매일이 데이트예요."],
+["flutter","아침 커피는?","내가 직접 타 주기","타 주는 커피가 제일 맛있는 법","같이 카페 가서 마시기","카페 창가 자리는 언제나 설레요","타 주는 커피에는 정성이 우러나죠.","카페 창가 자리는 데이트의 정석."],
+["flutter","눈이 마주쳤을 때 나는?","괜히 웃음이 터진다","웃음 코드가 맞는다는 증거","심장이 쿵, 설렌다","몇 번을 봐도 쿵 하는 그 느낌","눈 마주치고 웃는 건 최고의 신호.","심장이 쿵 한다면 아직 한창 설레는 중."],
+["flutter","최애를 공유한다면?","내 최애 영화 보여 주기","내 취향을 알아봐 주길 바라는 마음","상대 최애 영화 같이 보기","상대가 좋아하는 건 나도 궁금해요","최애 영화 공개는 마음을 여는 일.","상대 최애를 보는 건 상대를 이해하는 일."],
+["flutter","응원받는 방식은?","“넌 할 수 있어” 말로 응원","말 한마디가 큰 힘이 되는 타입","옆에 있어 주며 응원","곁에 있는 것만으로 충분한 응원","말로 받는 응원은 용기가 돼요.","곁에 있어 주는 응원은 안정감이 돼요."],
+["flutter","첫눈 오는 날 하고 싶은 건?","같이 눈 맞으며 걷기","첫눈은 같이 봐야 의미가 있죠","따뜻한 카페에서 창밖 보기","눈 내리는 창가는 그림 같아요","첫눈을 같이 맞는 건 약속 같은 거죠.","창밖의 눈과 따뜻한 음료, 완벽한 조합."],
+["flutter","노을 지는 시간, 어디에 있을까요?","한강 다리 위에서 노을 보기","하늘이 물드는 순간을 함께","옥상에서 도시 노을 보기","익숙한 동네가 특별해지는 시간","한강 노을은 매일 봐도 안 질려요.","옥상 노을은 둘만 아는 비밀 장소 같아요."],
+["flutter","기차 여행을 간다면?","창가 자리 나란히 앉기","풍경 보며 도란도란 이야기","마주 보고 도시락 먹기","기차 도시락은 여행의 꽃이죠","나란히 앉으면 어깨가 닿아 설레요.","마주 보는 도시락 시간은 소풍 같아요."],
+["flutter","밤 산책 코스로 끌리는 건?","조용한 골목 카페 거리","골목마다 숨은 가게 발견하기","반짝이는 도심 야경 거리","도시의 밤은 또 다른 얼굴이에요","골목 산책은 발견하는 재미가 있어요.","야경 거리는 걷기만 해도 데이트가 돼요."]
+];
+
+var CAT_NAME = {sweet:"달달", fun:"재밌는", flutter:"설렘"};
+var MATCH_COMMENTS = [
+  "말 안 해도 마음이 맞는 사이네요. 이 정도면 취향까지 닮아 가는 중이에요.",
+  "같은 선택! 서로를 잘 안다는 증거예요. 괜히 더 설레는 순간이죠.",
+  "이심전심이네요. 오늘 싱크로율이 한 단계 올랐어요.",
+  "똑같이 골랐어요. 운명이라고 해도 되겠는데요?",
+  "마음이 척척 맞는 순간. 다음 질문도 기대돼요."
+];
+var DIFF_COMMENTS = [
+  "서로 다른 선택! 그래서 더 재밌는 조합이에요. 서로의 이유를 들어 보세요.",
+  "취향은 달라도, 서로의 선택이 궁금해지는 순간이에요.",
+  "다른 매력끼리 만나면 데이트 코스가 두 배로 늘어나요.",
+  "의견이 갈렸어요. 다음 데이트는 둘 다 해 보는 걸로!",
+  "반대 선택도 나쁘지 않아요. 서로를 알아 가는 재미가 있죠."
+];
+
+var state = {
+  mode:"solo", cat:"all", rounds:10,
+  deck:[], spare:[], idx:0, turn:1,
+  p1Pick:null, p1Ms:0, answers:[], sound:true, locked:false,
+  qStart:0, timerId:null, autoId:null, copyText:"", card:null, streak:0, bestStreak:0
+};
+var $ = function(id){ return document.getElementById(id); };
+var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function shuffle(a){
+  a = a.slice();
+  for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t; }
+  return a;
+}
+function names(){
+  return [$("name1").value.trim() || "첫 번째 사람", $("name2").value.trim() || "두 번째 사람"];
+}
+function escapeHtml(s){
+  return s.replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});
+}
+function show(id){
+  ["scr-start","scr-game","scr-pass","scr-count","scr-reveal","scr-result"].forEach(function(s){
+    $(s).classList.toggle("on", s===id);
+  });
+  $("homeBtn").style.display = (id==="scr-start") ? "none" : "";
+  if(id!=="scr-game") stopTimer();
+  window.scrollTo(0,0);
+}
+/* 질문별 예상 선택 비율 (재미용, 질문마다 고정) */
+function pctFor(q){
+  var h=0, s=q[1]+q[2];
+  for(var i=0;i<s.length;i++) h=(h*31 + s.charCodeAt(i)) % 9973;
+  return 34 + (h % 33); /* A 비율 34~66 */
+}
+
+/* 소리 */
+var audioCtx=null;
+function tone(freq,dur,delay){
+  if(!state.sound) return;
+  try{
+    if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==="suspended") audioCtx.resume();
+    var t0=audioCtx.currentTime+(delay||0);
+    var o=audioCtx.createOscillator(), g=audioCtx.createGain();
+    o.type="sine"; o.frequency.setValueAtTime(freq,t0);
+    g.gain.setValueAtTime(.0001,t0);
+    g.gain.exponentialRampToValueAtTime(.11,t0+.015);
+    g.gain.exponentialRampToValueAtTime(.0001,t0+(dur||.22));
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(t0); o.stop(t0+(dur||.22)+.05);
+  }catch(e){}
+}
+$("soundBtn").addEventListener("click",function(){
+  state.sound=!state.sound;
+  this.textContent = state.sound ? "소리 켜짐" : "소리 꺼짐";
+  this.setAttribute("aria-pressed",String(state.sound));
+  if(state.sound) tone(880);
+});
+function buzz(ms){ if(navigator.vibrate) navigator.vibrate(ms); }
+function burst(x,y){
+  if(reduced) return;
+  for(var i=0;i<14;i++){
+    var s=document.createElement("span");
+    s.className="dot";
+    var size=4+Math.random()*6;
+    s.style.width=size+"px"; s.style.height=size+"px";
+    s.style.left=x+"px"; s.style.top=y+"px";
+    s.style.background = i%3===0 ? "var(--accent)" : (i%3===1 ? "#8fb4dd" : "#c3ccd6");
+    document.body.appendChild(s);
+    var ang=Math.random()*Math.PI*2, dist=60+Math.random()*95;
+    s.animate([
+      {transform:"translate(-50%,-50%) scale(.6)",opacity:1},
+      {transform:"translate("+(Math.cos(ang)*dist)+"px,"+(Math.sin(ang)*dist-42)+"px) scale(1.1)",opacity:0}
+    ],{duration:720+Math.random()*340,easing:"cubic-bezier(.2,.8,.3,1)"})
+     .onfinish=(function(el){return function(){el.remove();};})(s);
+  }
+}
+
+/* 시작 화면 */
+function setMode(m){
+  state.mode=m;
+  $("modeSolo").setAttribute("aria-pressed",String(m==="solo"));
+  $("modeDuo").setAttribute("aria-pressed",String(m==="duo"));
+  $("names").classList.toggle("show",m==="duo");
+  $("startHint").innerHTML = m==="duo"
+    ? "한 명씩 몰래 고른 뒤 카운트다운과 함께 공개해요.<br>이름은 비워 둬도 괜찮아요."
+    : "고르면 예상 선택 비율이 바로 공개되고 자동으로 넘어가요.<br>키보드 <kbd>←</kbd> <kbd>→</kbd> 로도 고를 수 있어요.";
+}
+$("modeSolo").addEventListener("click",function(){setMode("solo");tone(620);});
+$("modeDuo").addEventListener("click",function(){setMode("duo");tone(620);});
+function chipGroup(id,attr,cb){
+  $(id).addEventListener("click",function(e){
+    var btn=e.target.closest(".chip"); if(!btn) return;
+    Array.prototype.forEach.call(this.querySelectorAll(".chip"),function(c){c.setAttribute("aria-pressed","false");});
+    btn.setAttribute("aria-pressed","true");
+    cb(btn.getAttribute(attr)); tone(620);
+  });
+}
+chipGroup("catChips","data-cat",function(v){state.cat=v;});
+chipGroup("roundChips","data-rounds",function(v){state.rounds=parseInt(v,10);});
+
+/* 타이머 */
+function fmt(ms){
+  var s=Math.floor(ms/1000);
+  return (s<10?"0":"")+Math.floor(s/60)+":"+(s%60<10?"0":"")+(s%60);
+}
+function startTimer(){
+  stopTimer();
+  state.qStart=Date.now();
+  var el=$("timerTxt"); el.textContent="00:00"; el.classList.remove("hot");
+  state.timerId=setInterval(function(){
+    var ms=Date.now()-state.qStart;
+    el.textContent=fmt(ms);
+    if(ms>8000) el.classList.add("hot");
+  },200);
+}
+function stopTimer(){ if(state.timerId){clearInterval(state.timerId);state.timerId=null;} }
+function clearAuto(){ if(state.autoId){clearTimeout(state.autoId);state.autoId=null;} $("autobar").classList.remove("on"); }
+
+/* 게임 진행 */
+function startGame(){
+  var pool=Q.filter(function(q){return state.cat==="all"||q[0]===state.cat;});
+  pool=shuffle(pool);
+  state.deck=pool.slice(0,state.rounds);
+  state.spare=pool.slice(state.rounds);
+  state.idx=0; state.answers=[]; state.turn=1; state.p1Pick=null;
+  state.streak=0; state.bestStreak=0;
+  show("scr-game"); renderQuestion();
+}
+$("startBtn").addEventListener("click",function(){tone(740);tone(990,.25,.09);startGame();});
+$("againBtn").addEventListener("click",function(){tone(740);tone(990,.25,.09);startGame();});
+function goHome(){ clearAuto(); show("scr-start"); }
+$("homeBtn").addEventListener("click",goHome);
+$("homeBtn2").addEventListener("click",goHome);
+
+function pad(n){return (n<10?"0":"")+n;}
+function renderQuestion(){
+  clearAuto();
+  var q=state.deck[state.idx];
+  state.locked=false;
+  $("barFill").style.width=(state.idx/state.deck.length*100)+"%";
+  $("countTxt").innerHTML=pad(state.idx+1)+"<span> / "+pad(state.deck.length)+"</span>";
+  $("turnTxt").innerHTML = state.mode==="duo"
+    ? "<b>"+escapeHtml(names()[state.turn-1])+"</b> 님 차례 · 몰래 골라 주세요" : "";
+  $("catTag").textContent=({sweet:"SWEET · 달달",fun:"FUN · 재밌는",flutter:"FLUTTER · 설렘"})[q[0]];
+  var qt=$("qTxt"); qt.textContent=q[1];
+  qt.classList.remove("pop"); void qt.offsetWidth; qt.classList.add("pop");
+  $("txtA").textContent=q[2]; $("subA").textContent=q[3];
+  $("txtB").textContent=q[4]; $("subB").textContent=q[5];
+  ["choiceA","choiceB"].forEach(function(id){
+    var el=$(id); el.disabled=false; el.classList.remove("picked","dim","revealed");
+  });
+  $("vsWrap").classList.remove("decided");
+  $("pctBarA").style.width="0"; $("pctBarB").style.width="0";
+  $("comment").textContent = state.mode==="duo"
+    ? "상대가 보지 않을 때, 마음이 먼저 가는 쪽을 눌러 주세요."
+    : "마음이 먼저 가는 쪽을 눌러 보세요. 고민 시간도 재고 있어요.";
+  $("skipBtn").style.display=(state.turn===1&&state.spare.length>0)?"":"none";
+  show("scr-game");
+  startTimer();
+}
+
+function countUp(el,target){
+  if(reduced){ el.innerHTML=target+"<small>%</small>"; return; }
+  var t0=performance.now(), dur=750;
+  function step(t){
+    var p=Math.min(1,(t-t0)/dur), e=1-Math.pow(1-p,3);
+    el.innerHTML=Math.round(target*e)+"<small>%</small>";
+    if(p<1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+function pick(side){
+  if(state.locked) return;
+  state.locked=true;
+  state.pickedAt=Date.now();
+  stopTimer();
+  var ms=Date.now()-state.qStart;
+  var q=state.deck[state.idx];
+  var pickedEl=side===0?$("choiceA"):$("choiceB");
+  var otherEl=side===0?$("choiceB"):$("choiceA");
+  pickedEl.classList.add("picked"); otherEl.classList.add("dim");
+  $("choiceA").disabled=true; $("choiceB").disabled=true;
+  $("vsWrap").classList.add("decided");
+  $("skipBtn").style.display="none";
+  $("barFill").style.width=((state.idx+1)/state.deck.length*100)+"%";
+  tone(side===0?740:560); buzz(18);
+  var r=pickedEl.getBoundingClientRect();
+  burst(r.left+r.width/2, r.top+r.height/2);
+
+  var pa=pctFor(q), pb=100-pa;
+  var myPct=side===0?pa:pb;
+  var majority=myPct>=50;
+  /* 비율 공개: 혼자 모드에서만 (둘이 모드는 공개 화면에서) */
+  if(state.mode==="solo"){
+    $("choiceA").classList.add("revealed"); $("choiceB").classList.add("revealed");
+    countUp($("pctA"),pa); countUp($("pctB"),pb);
+    requestAnimationFrame(function(){
+      $("pctBarA").style.width=pa+"%"; $("pctBarB").style.width=pb+"%";
+    });
+    $("badgeA").textContent=pa>=50?"다수파":"소수파";
+    $("badgeB").textContent=pb>=50?"다수파":"소수파";
+  }
+  var comment = side===0?q[6]:q[7];
+  var speed = ms<2500 ? "고민 "+(ms/1000).toFixed(1)+"초, 직진 선택!" :
+              ms<6000 ? "고민 "+(ms/1000).toFixed(1)+"초 만에 결정." :
+                        "고민 "+(ms/1000).toFixed(1)+"초, 신중했네요.";
+  $("comment").innerHTML="<b>"+escapeHtml(comment)+"</b>"+
+    (state.mode==="solo"
+      ? "<span class=\"pct-note\">"+speed+" · "+(majority?"다수파와 같은 선택이에요.":"소수파의 취향, 개성 있어요.")+" 비율은 재미용 예상치예요.</span>"
+      : "<span class=\"pct-note\">"+speed+"</span>");
+
+  if(state.mode==="solo"){
+    state.answers.push({q:q,pick:side,ms:ms,pct:myPct});
+    autoNext(1900);
+  } else if(state.turn===1){
+    state.p1Pick=side; state.p1Ms=ms;
+    autoNext(1100,function(){
+      var nm=names();
+      $("passTitle").textContent=nm[0]+" 님, 선택 완료!";
+      $("passDesc").innerHTML="이제 폰을 <b>"+escapeHtml(nm[1])+"</b> 님에게 건네주세요.<br>같은 질문에 몰래 답하게 돼요. 엿보기 금지!";
+      $("passBtn").textContent=nm[1]+" 님, 준비됐어요";
+      show("scr-pass");
+    });
+  } else {
+    state.answers.push({q:q,pick:state.p1Pick,pick2:side,ms:state.p1Ms,ms2:ms});
+    autoNext(1100,countdownReveal);
+  }
+}
+function autoNext(delay,fn){
+  fn=fn||nextQuestion;
+  var fill=$("autobarFill");
+  $("autobar").classList.add("on");
+  fill.style.transition="none"; fill.style.transform="scaleX(1)";
+  void fill.offsetWidth;
+  fill.style.transition="transform "+delay+"ms linear";
+  fill.style.transform="scaleX(0)";
+  state.autoId=setTimeout(function(){ $("autobar").classList.remove("on"); fn(); },delay);
+}
+$("choiceA").addEventListener("click",function(){pick(0);});
+$("choiceB").addEventListener("click",function(){pick(1);});
+/* 비율 공개 중 화면을 누르면 바로 다음으로 */
+$("vsWrap").addEventListener("click",function(){
+  if(state.locked && state.autoId && state.mode==="solo" && Date.now()-(state.pickedAt||0)>450){ clearAuto(); nextQuestion(); }
+});
+document.addEventListener("keydown",function(e){
+  if(!$("scr-game").classList.contains("on")) return;
+  if(e.key==="ArrowLeft"||e.key==="1"||e.key.toLowerCase()==="a") pick(0);
+  else if(e.key==="ArrowRight"||e.key==="2"||e.key.toLowerCase()==="b") pick(1);
+});
+$("skipBtn").addEventListener("click",function(){
+  if(state.locked||state.spare.length===0) return;
+  var old=state.deck[state.idx];
+  state.deck[state.idx]=state.spare.shift();
+  state.spare.push(old);
+  tone(500); renderQuestion();
+});
+$("passBtn").addEventListener("click",function(){
+  state.turn=2; tone(760); renderQuestion();
+});
+function nextQuestion(){
+  clearAuto();
+  state.idx++; state.turn=1; state.p1Pick=null;
+  if(state.idx>=state.deck.length) renderResult();
+  else renderQuestion();
+}
+$("revealNext").addEventListener("click",function(){tone(700);nextQuestion();});
+
+function countdownReveal(){
+  show("scr-count");
+  var n=3, el=$("countNum");
+  function tick(){
+    el.textContent=n;
+    el.classList.remove("tick"); void el.offsetWidth; el.classList.add("tick");
+    tone(520+(3-n)*160,.18);
+    if(n===1){ setTimeout(renderReveal,520); return; }
+    n--; setTimeout(tick,520);
+  }
+  tick();
+}
+function renderReveal(){
+  var a=state.answers[state.answers.length-1];
+  var q=a.q, nm=names(), same=a.pick===a.pick2;
+  if(same){ state.streak++; state.bestStreak=Math.max(state.bestStreak,state.streak); }
+  else state.streak=0;
+  var matches=state.answers.filter(function(x){return x.pick===x.pick2;}).length;
+  var sync=Math.round(matches/state.answers.length*100);
+  $("barFill2").style.width=((state.idx+1)/state.deck.length*100)+"%";
+  $("countTxt2").innerHTML=pad(state.idx+1)+"<span> / "+pad(state.deck.length)+"</span>";
+  $("syncTxt").textContent="SYNC "+sync+"%";
+  $("revealQ").textContent=q[1];
+  $("rName1").textContent=nm[0]; $("rName2").textContent=nm[1];
+  $("rSide1").textContent=a.pick===0?"A":"B";
+  $("rSide2").textContent=a.pick2===0?"A":"B";
+  $("rTxt1").textContent=a.pick===0?q[2]:q[4];
+  $("rTxt2").textContent=a.pick2===0?q[2]:q[4];
+  /* 카드 재등장 애니메이션 */
+  var grid=$("revealGrid"), clone=grid.cloneNode(true);
+  grid.parentNode.replaceChild(clone,grid); clone.id="revealGrid";
+  $("matchTitle").innerHTML=same?"<span class=\"m\">통했어요!</span>":"<span class=\"d\">서로 다른 선택!</span>";
+  var pool=same?MATCH_COMMENTS:DIFF_COMMENTS;
+  $("revealComment").textContent=pool[Math.floor(Math.random()*pool.length)];
+  $("streakTxt").textContent = same && state.streak>=2
+    ? state.streak+"연속 일치 중 · 현재 싱크로율 "+sync+"%"
+    : "지금까지 "+state.answers.length+"문제 중 "+matches+"문제 일치 · 싱크로율 "+sync+"%";
+  $("revealNext").textContent=state.idx===state.deck.length-1?"최종 싱크로율 보기":"다음 질문 →";
+  show("scr-reveal");
+  if(same){ tone(880,.22); tone(1174,.3,.1); buzz([24,40,24]); burst(window.innerWidth/2,window.innerHeight*0.4); }
+  else { tone(587,.22); tone(440,.26,.1); buzz(18); }
+}
+
+/* ---------- 결과 ---------- */
+var SOLO_TYPES={
+  sweet:{title:"달달 충전형 연인",tags:["다정함 만렙","배려 장인","포옹 전문가"],
+    desc:"함께 있는 시간 자체를 소중히 여기는 타입이에요. 작은 배려와 다정한 말 한마디로 상대의 하루를 달달하게 만드는 사람. 곁에 있으면 마음이 놓이는, 오래오래 사랑받는 연애를 해요.",
+    reco:"<b>동네 산책 + 편의점 디저트 코스</b>를 추천해요. 거창한 계획보다 손잡고 걷는 시간, 그리고 마지막 한 입을 나눠 먹는 순간이 당신에게는 최고의 데이트예요.",
+    match:"웃음 보장형 연인", clash:"설렘 수집형 연인"},
+  fun:{title:"웃음 보장형 연인",tags:["웃음 코드 일치","즉흥의 달인","지루함 제로"],
+    desc:"함께 있으면 웃음이 끊이지 않는 타입이에요. 평범한 하루도 둘만의 놀이로 바꾸는 재주가 있어서, 지루할 틈이 없는 연애를 해요. 상대의 하루에 활력을 불어넣는 사람!",
+    reco:"<b>놀이공원 또는 공방 데이트</b>를 추천해요. 같이 만들고, 같이 웃고, 사진까지 남기는 코스가 당신의 매력을 가장 잘 보여줘요. 간식 내기 대결을 곁들이면 완벽해요.",
+    match:"달달 충전형 연인", clash:"설렘 수집형 연인"},
+  flutter:{title:"설렘 수집형 연인",tags:["분위기 장인","감성 충만","순간 포착러"],
+    desc:"일상 속 설레는 순간을 잘 발견하는 타입이에요. 계절이 바뀔 때마다, 노래가 흐를 때마다 새로운 설렘을 만들어 가는 사람. 당신과 함께하면 평범한 날도 영화 같아져요.",
+    reco:"<b>노을 시간 한강 산책 + 플레이리스트 공유</b>를 추천해요. 풍경과 음악, 그리고 도란도란 나누는 이야기가 당신의 연애를 가장 빛나게 해요.",
+    match:"달달 충전형 연인", clash:"웃음 보장형 연인"}
+};
+function axisRow(label,val){
+  return "<div class=\"axis\"><div class=\"row\"><span>"+label+"</span><span class=\"val\">"+val+"%</span></div>"+
+    "<div class=\"track\"><i data-w=\""+val+"\"></i></div></div>";
+}
+function animateAxes(){
+  requestAnimationFrame(function(){
+    Array.prototype.forEach.call(document.querySelectorAll(".axis .track i"),function(el){
+      el.style.width=el.getAttribute("data-w")+"%";
+    });
+  });
+}
+function statBox(v,k){ return "<div class=\"stat\"><div class=\"v\">"+v+"</div><div class=\"k\">"+k+"</div></div>"; }
+
+function renderResult(){
+  var list=$("recapList"); list.innerHTML="";
+  var copyLines=[], cardLines=[];
+
+  if(state.mode==="solo"){
+    var counts={sweet:0,fun:0,flutter:0}, total=state.answers.length;
+    state.answers.forEach(function(a){counts[a.q[0]]++;});
+    var sorted=Object.keys(counts).sort(function(x,y){return counts[y]-counts[x];});
+    var tie=counts[sorted[0]]===counts[sorted[1]];
+    var avgMs=state.answers.reduce(function(s,a){return s+a.ms;},0)/total;
+    var major=state.answers.filter(function(a){return a.pct>=50;}).length;
+    var slowest=state.answers.slice().sort(function(x,y){return y.ms-x.ms;})[0];
+    var speedType=avgMs<2500?"직진형":avgMs<5500?"균형형":"신중형";
+
+    var title,desc,tags,reco,match,clash;
+    if(tie){
+      title="밸런스 만렙 연인";
+      desc="달달함, 재미, 설렘을 골고루 챙기는 타입이에요. 상대가 어떤 기분이든 딱 맞는 데이트를 골라낼 수 있는 만능 연인. 이 게임의 이름에 가장 어울리는 결과예요.";
+      tags=["만능 연인","균형 감각","어떤 데이트든 OK"];
+      reco="<b>상대 기분에 맞춘 맞춤 코스</b>를 추천해요. 지친 날엔 산책과 디저트, 심심한 날엔 놀이공원, 특별한 날엔 노을 산책. 당신의 강점은 그때그때 고르는 감각이에요.";
+      match="모든 타입"; clash="없음, 다 맞춰 줘요";
+    }else{
+      var t=SOLO_TYPES[sorted[0]];
+      title=t.title; desc=t.desc; tags=t.tags; reco=t.reco; match=t.match; clash=t.clash;
+    }
+    $("resKicker").textContent="YOUR LOVE TYPE";
+    $("resScore").innerHTML="";
+    $("resTitle").textContent=title;
+    $("resDesc").textContent=desc;
+    $("resTags").innerHTML=tags.map(function(x){return "<span>"+x+"</span>";}).join("");
+    $("axisWrap").innerHTML=
+      axisRow("달달 지수",Math.round(counts.sweet/total*100))+
+      axisRow("재미 지수",Math.round(counts.fun/total*100))+
+      axisRow("설렘 지수",Math.round(counts.flutter/total*100));
+    $("statGrid").innerHTML=
+      statBox((avgMs/1000).toFixed(1)+"초","평균 고민 시간 · "+speedType)+
+      statBox(major+" / "+total,"다수파와 같은 선택")+
+      statBox((slowest.ms/1000).toFixed(1)+"초","가장 오래 고민한 질문<br>“"+escapeHtml(slowest.q[1])+"”");
+    $("recoTitle").textContent="당신에게 추천하는 데이트";
+    $("recoDesc").innerHTML=reco+"<br><br>찰떡궁합 타입은 <b>"+match+"</b>, 정반대 매력은 <b>"+clash+"</b>이에요.";
+    $("recapTitle").textContent="내 선택 돌아보기 ("+total+"문제)";
+    copyLines.push("내 연애 타입: "+title);
+    copyLines.push(tags.join(" · "));
+    cardLines=[tags.join("  ·  "),
+      "달달 "+Math.round(counts.sweet/total*100)+"% · 재미 "+Math.round(counts.fun/total*100)+"% · 설렘 "+Math.round(counts.flutter/total*100)+"%",
+      "평균 고민 "+(avgMs/1000).toFixed(1)+"초 ("+speedType+")"];
+    state.answers.forEach(function(a){
+      var txt=a.pick===0?a.q[2]:a.q[4];
+      list.appendChild(recapRow(a.q[1],
+        "<span class=\"side\">"+(a.pick===0?"A":"B")+"</span>"+escapeHtml(txt)+
+        " <span class=\"same\">"+a.pct+"%</span>"));
+      copyLines.push("· "+a.q[1]+" → "+txt);
+    });
+    state.card={kicker:"YOUR LOVE TYPE",score:"",title:title,lines:cardLines};
+  } else {
+    var nm=names(), total2=state.answers.length;
+    var matches=state.answers.filter(function(a){return a.pick===a.pick2;}).length;
+    var pct=Math.round(matches/total2*100);
+    var grade=pct>=90?"S":pct>=70?"A":pct>=50?"B":pct>=30?"C":"D";
+    var tier=
+      pct>=90?["운명급 싱크로","말하지 않아도 척척 맞는 사이예요. 취향까지 닮아 가는 두 사람, 이 정도면 운명이라고 불러도 되겠어요."]:
+      pct>=70?["찰떡궁합 커플","대부분의 순간에 마음이 통하는 사이예요. 가끔 다른 선택이 나와도 그게 또 새로운 재미가 되는 조합!"]:
+      pct>=50?["알콩달콩 커플","닮은 점과 다른 점이 딱 반반. 비슷해서 편하고, 달라서 지루하지 않은 이상적인 밸런스예요."]:
+      pct>=30?["다른 매력 폭발 커플","취향은 꽤 다르지만, 그래서 서로의 세계가 넓어지는 사이예요. 다음 데이트는 상대의 선택으로 가 보는 건 어때요?"]:
+              ["반대라서 더 끌리는 사이","선택은 정반대인데 자꾸 끌리는, 자석 같은 커플. 서로에게 없는 매력이 가득해서 알아 갈수록 재밌는 사이예요."];
+    var byCat={sweet:[0,0],fun:[0,0],flutter:[0,0]};
+    state.answers.forEach(function(a){
+      byCat[a.q[0]][1]++;
+      if(a.pick===a.pick2) byCat[a.q[0]][0]++;
+    });
+    function catPct(c){return byCat[c][1]?Math.round(byCat[c][0]/byCat[c][1]*100):0;}
+    var avg1=state.answers.reduce(function(s,a){return s+a.ms;},0)/total2;
+    var avg2=state.answers.reduce(function(s,a){return s+a.ms2;},0)/total2;
+    $("resKicker").textContent=nm[0]+" × "+nm[1]+" · GRADE "+grade;
+    $("resScore").innerHTML=pct+"<small>% 싱크로율</small>";
+    $("resTitle").textContent=tier[0];
+    $("resDesc").textContent=nm[0]+" 님과 "+nm[1]+" 님은 "+total2+"문제 중 "+matches+"문제가 통했어요. "+tier[1];
+    $("resTags").innerHTML="<span>등급 "+grade+"</span><span>최장 "+state.bestStreak+"연속 일치</span><span>"+
+      (pct>=50?"통하는 사이":"알아 가는 사이")+"</span>";
+    $("axisWrap").innerHTML=
+      axisRow("달달 질문 싱크로",catPct("sweet"))+
+      axisRow("재밌는 질문 싱크로",catPct("fun"))+
+      axisRow("설렘 질문 싱크로",catPct("flutter"));
+    $("statGrid").innerHTML=
+      statBox(matches+" / "+total2,"일치한 문제 수")+
+      statBox(state.bestStreak+"연속","최장 일치 기록")+
+      statBox((avg1/1000).toFixed(1)+"초 / "+(avg2/1000).toFixed(1)+"초",
+        escapeHtml(nm[0])+" / "+escapeHtml(nm[1])+" 평균 고민 시간");
+    var bestCat=["sweet","fun","flutter"].sort(function(x,y){return catPct(y)-catPct(x);})[0];
+    var worstCat=["sweet","fun","flutter"].sort(function(x,y){return catPct(x)-catPct(y);})[0];
+    $("recoTitle").textContent="두 사람에게 추천하는 데이트";
+    $("recoDesc").innerHTML="가장 잘 통하는 건 <b>"+CAT_NAME[bestCat]+"</b> 쪽이에요. 그쪽 데이트부터 즐겨 보세요. "+
+      "반대로 <b>"+CAT_NAME[worstCat]+"</b> 쪽은 취향이 갈리니, 다음 데이트는 서로의 선택을 번갈아 해 보는 걸 추천해요. "+
+      "다른 선택이 새로운 추억을 만들거든요.";
+    $("recapTitle").textContent="우리의 선택 돌아보기 ("+total2+"문제)";
+    copyLines.push(nm[0]+" × "+nm[1]+" 싱크로율 "+pct+"% (등급 "+grade+") — "+tier[0]);
+    cardLines=["등급 "+grade+" · "+total2+"문제 중 "+matches+"문제 일치",
+      "달달 "+catPct("sweet")+"% · 재미 "+catPct("fun")+"% · 설렘 "+catPct("flutter")+"%",
+      "최장 "+state.bestStreak+"연속 일치"];
+    state.answers.forEach(function(a){
+      var t1=a.pick===0?a.q[2]:a.q[4], t2=a.pick2===0?a.q[2]:a.q[4];
+      var same=a.pick===a.pick2;
+      list.appendChild(recapRow(a.q[1],
+        escapeHtml(nm[0])+": "+escapeHtml(t1)+"<br>"+escapeHtml(nm[1])+": "+escapeHtml(t2)+
+        " <span class=\""+(same?"same":"diff")+"\">"+(same?"통했어요":"다른 선택")+"</span>"));
+      copyLines.push("· "+a.q[1]+" → "+nm[0]+": "+t1+" / "+nm[1]+": "+t2+(same?" (통했어요)":""));
+    });
+    state.card={kicker:nm[0]+" × "+nm[1],score:pct+"%",title:tier[0],lines:cardLines};
+  }
+  state.copyText="연애 밸런스 게임 결과\n"+copyLines.join("\n");
+  show("scr-result");
+  animateAxes();
+  tone(880,.25); tone(1174,.35,.12); buzz([24,40,24]);
+  setTimeout(function(){burst(window.innerWidth/2,200);},300);
+}
+function recapRow(qText,aHtml){
+  var row=document.createElement("div"); row.className="recap-row";
+  var q=document.createElement("div"); q.className="recap-q"; q.textContent=qText;
+  var a=document.createElement("div"); a.className="recap-a"; a.innerHTML=aHtml;
+  row.appendChild(q); row.appendChild(a);
+  return row;
+}
+
+/* 복사 / 카드 저장 */
+var toastTimer=null;
+function toast(msg){
+  var t=$("toast"); t.textContent=msg; t.classList.add("on");
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){t.classList.remove("on");},2600);
+}
+$("copyBtn").addEventListener("click",function(){
+  function done(){toast("결과를 복사했어요. 붙여넣어 보내 보세요!");tone(880);}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(state.copyText).then(done,function(){fallbackCopy(state.copyText);done();});
+  }else{fallbackCopy(state.copyText);done();}
+});
+function fallbackCopy(text){
+  var ta=document.createElement("textarea");
+  ta.value=text; ta.style.position="fixed"; ta.style.opacity="0";
+  document.body.appendChild(ta); ta.select();
+  try{document.execCommand("copy");}catch(e){}
+  ta.remove();
+}
+$("pngBtn").addEventListener("click",function(){
+  var c=state.card; if(!c) return;
+  var W=1080,H=1350,cv=document.createElement("canvas");
+  cv.width=W; cv.height=H;
+  var x=cv.getContext("2d");
+  var grad=x.createLinearGradient(0,0,W,H);
+  grad.addColorStop(0,"#2e3d52"); grad.addColorStop(1,"#1d2839");
+  x.fillStyle=grad; x.fillRect(0,0,W,H);
+  x.strokeStyle="rgba(143,180,221,.45)"; x.lineWidth=3;
+  x.strokeRect(48,48,W-96,H-96);
+  x.textAlign="center";
+  x.fillStyle="#8fb4dd";
+  x.font="600 34px 'IBM Plex Mono', monospace";
+  x.fillText("B A L A N C E  /  L O V E",W/2,190);
+  x.fillStyle="#a9b8ca"; x.font="600 36px 'Pretendard Variable', sans-serif";
+  x.fillText(c.kicker,W/2,300);
+  var y=430;
+  if(c.score){
+    x.fillStyle="#f2f5f9"; x.font="600 230px 'IBM Plex Mono', monospace";
+    x.fillText(c.score,W/2,y+170); y+=300;
+  }
+  x.fillStyle="#f2f5f9";
+  x.font="800 "+(c.title.length>11?76:92)+"px 'Pretendard Variable', sans-serif";
+  wrapText(x,c.title,W/2,y+60,W-220,110);
+  y+=250;
+  x.strokeStyle="rgba(169,184,202,.4)"; x.lineWidth=2;
+  x.beginPath(); x.moveTo(W/2-120,y); x.lineTo(W/2+120,y); x.stroke();
+  x.fillStyle="#c9d5e4"; x.font="600 40px 'Pretendard Variable', sans-serif";
+  c.lines.forEach(function(line,i){ x.fillText(line,W/2,y+95+i*78); });
+  x.fillStyle="#7e90a8"; x.font="500 32px 'Pretendard Variable', sans-serif";
+  x.fillText("달달한 연애 밸런스 게임",W/2,H-140);
+  var a=document.createElement("a");
+  a.download="love-balance-result.png";
+  a.href=cv.toDataURL("image/png");
+  a.click();
+  toast("결과 카드를 저장했어요."); tone(880);
+});
+function wrapText(x,text,cx,y,maxW,lh){
+  var words=text.split(" "),line="",yy=y;
+  words.forEach(function(w){
+    var test=line?line+" "+w:w;
+    if(x.measureText(test).width>maxW&&line){x.fillText(line,cx,yy);line=w;yy+=lh;}
+    else line=test;
+  });
+  if(line) x.fillText(line,cx,yy);
+}
+</script>
+</body>
+</html>
