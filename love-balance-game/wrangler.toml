@@ -1,0 +1,6 @@
+# Cloudflare Pages 배포 설정.
+# 프로젝트 이름이 이미 사용 중이면 name만 조정하고,
+# src/config/app-config.ts의 PUBLIC_BASE_URL도 같은 이름으로 맞춘다.
+name = "love-balance-game"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-12-14"
