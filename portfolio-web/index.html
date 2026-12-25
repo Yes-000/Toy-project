@@ -4,26 +4,26 @@
 :root{--ink:#eef2ff;--mut:#b9c2e8;--bg:#070818;--cyan:#5ee7ff;--vio:#9b6bff;--pink:#ff6bd5;--line:rgba(140,170,255,.35)}
 *{box-sizing:border-box;margin:0}html,body{overflow-x:clip}
 body{font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.75}
-#bgimg{position:fixed;inset:-8%;z-index:0;pointer-events:none;background:
+#bgimg{position:fixed;inset:0;z-index:0;pointer-events:none;background:
  radial-gradient(ellipse 60% 45% at 82% 12%,rgba(255,107,213,.28),transparent 65%),
  radial-gradient(ellipse 55% 45% at 8% 85%,rgba(94,231,255,.25),transparent 65%),
  radial-gradient(ellipse 70% 55% at 50% 45%,rgba(90,50,220,.35),transparent 70%),
  repeating-linear-gradient(0deg,rgba(94,231,255,.055) 0 1px,transparent 1px 72px),
  repeating-linear-gradient(90deg,rgba(94,231,255,.055) 0 1px,transparent 1px 72px),
  linear-gradient(160deg,#0a0d2e,#070818 45%,#160a33)}
-#nebula{position:fixed;inset:-10%;z-index:0;pointer-events:none;background:radial-gradient(ellipse 55% 40% at 18% 22%,rgba(120,60,255,.5),transparent 70%),radial-gradient(ellipse 50% 38% at 84% 30%,rgba(255,70,200,.38),transparent 70%),radial-gradient(ellipse 60% 45% at 55% 88%,rgba(40,180,255,.4),transparent 70%);filter:blur(30px);mix-blend-mode:screen}
+#nebula{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse 55% 40% at 18% 22%,rgba(120,60,255,.5),transparent 70%),radial-gradient(ellipse 50% 38% at 84% 30%,rgba(255,70,200,.38),transparent 70%),radial-gradient(ellipse 60% 45% at 55% 88%,rgba(40,180,255,.4),transparent 70%);opacity:.7}
 #shade{position:fixed;inset:0;z-index:0;background:radial-gradient(ellipse at 70% 20%,rgba(90,40,180,.25),transparent 55%),linear-gradient(180deg,rgba(7,8,24,.18),rgba(7,8,24,.5));pointer-events:none}
 #bg{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;opacity:.55}
-#robotwrap{position:fixed;inset:-4%;z-index:0;pointer-events:none;will-change:transform}
+#robotwrap{position:fixed;inset:0;z-index:0;pointer-events:none}
 #robotbg{position:absolute;inset:0;width:100%;height:100%;display:block;background:url(assets/robot-frames/f01.webp) 55% top/auto 46% no-repeat}
-#frameload{position:fixed;right:16px;bottom:16px;z-index:55;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:rgba(10,12,36,.82);backdrop-filter:blur(10px);font-size:12px;font-weight:900;letter-spacing:.12em;color:var(--cyan);transition:opacity .5s}
-#robotlight{position:fixed;inset:0;z-index:0;pointer-events:none;mix-blend-mode:screen;background:radial-gradient(circle 180px at 74% 30%,rgba(94,231,255,.55),transparent 70%),radial-gradient(circle 130px at 58% 58%,rgba(255,107,213,.5),transparent 70%),radial-gradient(circle 220px at 86% 72%,rgba(155,107,255,.45),transparent 70%);animation:lightpulse 3.2s ease-in-out infinite alternate}
+#frameload{position:fixed;right:16px;bottom:16px;z-index:55;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:rgba(10,12,36,.82);font-size:12px;font-weight:900;letter-spacing:.12em;color:var(--cyan);transition:opacity .5s}
+#robotlight{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(circle 180px at 74% 30%,rgba(94,231,255,.55),transparent 70%),radial-gradient(circle 130px at 58% 58%,rgba(255,107,213,.5),transparent 70%),radial-gradient(circle 220px at 86% 72%,rgba(155,107,255,.45),transparent 70%);animation:lightpulse 3.2s ease-in-out infinite alternate}
 @keyframes lightpulse{from{opacity:.35;transform:translate(0,0) scale(1)}to{opacity:.95;transform:translate(-2.5%,2%) scale(1.12)}}
-#robotsweep{position:fixed;inset:-20%;z-index:0;pointer-events:none;mix-blend-mode:screen;background:linear-gradient(115deg,transparent 42%,rgba(140,240,255,.22) 50%,transparent 58%);animation:sweep 6s ease-in-out infinite}
+#robotsweep{display:none;position:fixed;inset:-20%;z-index:0;pointer-events:none;background:linear-gradient(115deg,transparent 42%,rgba(140,240,255,.22) 50%,transparent 58%);animation:sweep 6s ease-in-out infinite}
 @keyframes sweep{0%{transform:translateX(-45%)}55%,100%{transform:translateX(45%)}}
 #robotveil{position:fixed;inset:0;z-index:0;pointer-events:none;background:linear-gradient(90deg,rgba(7,8,24,.82) 0%,rgba(7,8,24,.45) 42%,rgba(7,8,24,.05) 72%,rgba(7,8,24,.12) 100%),linear-gradient(180deg,rgba(7,8,24,.08),rgba(7,8,24,.45))}
 main,header,footer{position:relative;z-index:2}
-header{position:fixed;top:14px;left:14px;right:14px;z-index:50;display:flex;justify-content:space-between;align-items:center;padding:12px 20px;background:rgba(10,12,36,.72);backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:999px;font-weight:900;letter-spacing:.14em}
+header{position:fixed;top:14px;left:14px;right:14px;z-index:50;display:flex;justify-content:space-between;align-items:center;padding:12px 20px;background:rgba(10,12,36,.92);border:1px solid var(--line);border-radius:999px;font-weight:900;letter-spacing:.14em}
 header a{color:var(--ink);text-decoration:none;margin-left:20px;font-size:13px}
 #prog{position:fixed;top:0;left:0;height:4px;background:linear-gradient(90deg,var(--cyan),var(--pink));width:0;z-index:60}
 section{position:relative;padding:120px 6vw}
@@ -35,7 +35,7 @@ h1{font-size:clamp(72px,15vw,230px);line-height:.95;font-weight:900;letter-spaci
 h1 .ch{display:inline-block}
 #hero .sub{margin-top:32px;font-size:clamp(26px,4vw,50px);font-weight:800;line-height:1.35;max-width:900px}
 #hero .meta{margin-top:40px;display:flex;gap:12px;flex-wrap:wrap;max-width:70%}
-.chip{border:1px solid var(--line);border-radius:999px;padding:9px 17px;font-size:14px;font-weight:800;background:rgba(16,20,52,.75);backdrop-filter:blur(8px)}
+.chip{border:1px solid var(--line);border-radius:999px;padding:9px 17px;font-size:14px;font-weight:800;background:rgba(16,20,52,.9)}
 .scrollhint{margin-top:48px;font-size:13px;font-weight:800;letter-spacing:.34em;color:var(--cyan)}
 .band{background:linear-gradient(90deg,rgba(30,20,90,.9),rgba(90,20,110,.9));color:#fff;padding:16px 0;overflow:hidden;white-space:nowrap;transform:rotate(-1.2deg) scale(1.04);position:relative;z-index:4;border-block:1px solid var(--line)}
 .band .tr{display:inline-block;font-size:clamp(24px,3.6vw,42px);font-weight:900;will-change:transform}
@@ -55,10 +55,10 @@ h1 .ch{display:inline-block}
  linear-gradient(90deg,#0a0d2e,#1a0b3d 30%,#071a33 60%,#200a3a)}
 #hshade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,8,24,.35),rgba(7,8,24,.65))}
 #htrack{position:relative;z-index:2;display:flex;gap:5vw;height:100%;align-items:center;padding:0 8vw;width:max-content;will-change:transform}
-.panel{width:min(560px,82vw);flex:none;background:rgba(12,15,44,.82);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:8px 44px 8px 44px;padding:44px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.panel{width:min(560px,82vw);flex:none;background:rgba(12,15,44,.94);border:1px solid var(--line);border-radius:8px 44px 8px 44px;padding:44px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
 .panel:nth-child(odd){transform:translateY(-6vh) rotate(-1deg)}
 .panel:nth-child(even){transform:translateY(7vh) rotate(1deg)}
-.panel.intro{background:transparent;border:none;box-shadow:none;backdrop-filter:none;padding:0}
+.panel.intro{background:transparent;border:none;box-shadow:none;padding:0}
 .panel .n{font-size:15px;font-weight:900;color:var(--pink);letter-spacing:.26em}
 .panel h3{font-size:clamp(30px,3.4vw,42px);margin:16px 0 14px;line-height:1.25}
 .panel p{color:var(--mut);font-size:18px}
@@ -76,7 +76,7 @@ h1 .ch{display:inline-block}
 #dots i{width:46px;height:6px;background:rgba(140,170,255,.3);border-radius:99px;display:block}
 #dots i.on{background:var(--cyan)}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:22px;margin-top:44px}
-.stat{background:rgba(12,15,44,.82);border:1px solid var(--line);border-radius:44px 8px 44px 8px;padding:36px;backdrop-filter:blur(12px)}
+.stat{background:rgba(12,15,44,.82);border:1px solid var(--line);border-radius:44px 8px 44px 8px;padding:36px}
 .stat:nth-child(even){transform:translateY(26px)}
 .stat b{font-size:64px;line-height:1;display:block;color:var(--cyan)}
 .stat span{color:var(--mut);font-weight:800}
@@ -88,7 +88,7 @@ footer .big{font-size:clamp(72px,15vw,230px);font-weight:900;line-height:1;color
 .btns{margin:44px 0;display:flex;gap:14px;flex-wrap:wrap}
 .btn{background:linear-gradient(90deg,var(--vio),var(--pink));color:#fff;text-decoration:none;padding:16px 28px;border-radius:999px;font-weight:900}
 .btn.ghost{background:rgba(12,15,44,.8);border:1px solid var(--line)}
-@media(max-width:760px){#robotbg{opacity:.92}section{padding:92px 6vw}#hero .meta{max-width:100%}.slide{grid-template-columns:1fr;gap:20px;align-content:center}.slide .img{height:34svh}.slide p{font-size:17px}.row{grid-template-columns:1fr;gap:6px}header nav{display:none}#pin{padding-top:92px}.panel{padding:32px}.stat:nth-child(even){transform:none}}
+@media(max-width:760px){#bg,#robotlight{display:none}#robotbg{opacity:.92}section{padding:92px 6vw}#hero .meta{max-width:100%}.slide{grid-template-columns:1fr;gap:20px;align-content:center}.slide .img{height:34svh}.slide p{font-size:17px}.row{grid-template-columns:1fr;gap:6px}header nav{display:none}#pin{padding-top:92px}.panel{padding:32px}.stat:nth-child(even){transform:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <div id="bgimg"></div><div id="robotwrap"><canvas id="robotbg" aria-hidden="true"></canvas></div><div id="frameload">AI LOADING 0%</div><div id="robotlight"></div><div id="robotsweep"></div><div id="robotveil"></div><div id="nebula"></div><div id="shade"></div><canvas id="bg"></canvas><div id="prog"></div>
@@ -155,13 +155,14 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Frame-sequence background: scroll position selects the robot frame (no video).
 (function(){const cv=document.getElementById('robotbg'),cx=cv.getContext('2d'),load=document.getElementById('frameload');
 const N=37,imgs=new Array(N),loaded=new Array(N).fill(false);let done=0,cur=0,target=0,shown=-1;
-function resize(){const d=Math.min(devicePixelRatio||1,1.5);cv.width=Math.round(innerWidth*d);cv.height=Math.round(innerHeight*d);shown=-1;draw(true)}
+function resize(){const d=innerWidth<=760?1:Math.min(devicePixelRatio||1,1.25);cv.width=Math.round(innerWidth*d);cv.height=Math.round(innerHeight*d);shown=-1;draw(true)}
 function nearest(i){if(loaded[i])return i;for(let d=1;d<N;d++){if(i-d>=0&&loaded[i-d])return i-d;if(i+d<N&&loaded[i+d])return i+d}return -1}
 function draw(force){const want=Math.round(cur*(N-1)),i=nearest(want);if(i<0||(i===shown&&!force))return;shown=i;const im=imgs[i];
  const cw=cv.width,ch=cv.height,ca=cw/ch,ia=im.naturalWidth/im.naturalHeight;
  if(ca<1){ // portrait: blurred cover fill + sharp wide framing so face AND hand stay visible
-  cx.save();cx.filter='blur(28px) brightness(.55)';const bs=Math.max(cw/im.naturalWidth,ch/im.naturalHeight)*1.15;
-  cx.drawImage(im,(cw-im.naturalWidth*bs)/2,(ch-im.naturalHeight*bs)/2,im.naturalWidth*bs,im.naturalHeight*bs);cx.restore();
+  const bs=Math.max(cw/im.naturalWidth,ch/im.naturalHeight)*1.15;
+  cx.drawImage(im,(cw-im.naturalWidth*bs)/2,(ch-im.naturalHeight*bs)/2,im.naturalWidth*bs,im.naturalHeight*bs);
+  cx.fillStyle='rgba(7,8,24,.62)';cx.fillRect(0,0,cw,ch);
   const sc=cw/(im.naturalWidth*.68),dw=im.naturalWidth*sc,dh=im.naturalHeight*sc,dx=cw*.52-im.naturalWidth*.55*sc;
   cx.drawImage(im,dx,0,dw,dh);
   const g=cx.createLinearGradient(0,dh*.55,0,dh);g.addColorStop(0,'rgba(7,8,24,0)');g.addColorStop(1,'rgba(7,8,24,.92)');
@@ -170,38 +171,41 @@ function draw(force){const want=Math.round(cur*(N-1)),i=nearest(want);if(i<0||(i
  if(ia>ca){sh=im.naturalHeight;sw=sh*ca;sx=Math.max(0,Math.min(im.naturalWidth-sw,im.naturalWidth*.62-sw/2));sy=0}
  else{sw=im.naturalWidth;sh=sw/ca;sx=0;sy=Math.max(0,(im.naturalHeight-sh)/2)}
  cx.drawImage(im,sx,sy,sw,sh,0,0,cw,ch)}
-for(let i=0;i<N;i++){const im=new Image();im.decoding='async';
+function loadFrame(i){const im=new Image();im.decoding='async';if(i)im.fetchPriority='low';
  im.onload=()=>{loaded[i]=true;done++;load.textContent='AI LOADING '+Math.round(done/N*100)+'%';
   if(i===0)draw(true); if(done===N){load.style.opacity='0';setTimeout(()=>load.remove(),600)}};
  im.onerror=()=>{done++;if(done===N)load.remove()};
  im.src='assets/robot-frames/f'+String(i+1).padStart(2,'0')+'.webp?v=1';imgs[i]=im}
+loadFrame(0);let next=1;(function batch(){for(let k=0;k<6&&next<N;k++)loadFrame(next++);
+ if(next<N)setTimeout(batch,60)})();
 function progress(){target=Math.min(1,Math.max(0,scrollY/(innerHeight*2.5)))}
-addEventListener('scroll',progress,{passive:true});addEventListener('resize',()=>{resize();progress()});resize();progress();
+addEventListener('scroll',()=>{progress();kick()},{passive:true});addEventListener('resize',()=>{resize();progress()});resize();progress();
 if(reduced){cur=0;return}
-(function tick(){cur+=(target-cur)*.14;if(Math.abs(target-cur)<.0005)cur=target;draw(false);requestAnimationFrame(tick)})();
+let raf=0;function kick(){if(!raf)raf=requestAnimationFrame(tick)}
+function tick(){raf=0;cur+=(target-cur)*.22;if(Math.abs(target-cur)<.001)cur=target;draw(false);if(cur!==target)kick()}
+kick();
 })();
 
 document.querySelectorAll('.tr').forEach(t=>{const s='<span>ENSANG</span><span class="dot">●</span><span>AI BUILD</span><span class="dot">●</span><span>VERIFY</span><span class="dot">●</span><span>SHIP</span><span class="dot">●</span>';t.innerHTML=s.repeat(6)});
 // neon circuit particles + connecting lines
 const cv=document.getElementById('bg'),ctx=cv.getContext('2d');let BW,BH,vel=0;
 function rs(){BW=cv.width=innerWidth;BH=cv.height=innerHeight}rs();addEventListener('resize',rs);
-const stars=[];for(let i=0;i<260;i++)stars.push({x:Math.random(),y:Math.random(),r:.4+Math.random()*1.5,tw:Math.random()*6.28,sp:.5+Math.random()*1.6});
-const ps=[];for(let i=0;i<70;i++)ps.push({x:Math.random(),y:Math.random(),r:1+Math.random()*2.4,s:.0004+Math.random()*.001,c:['94,231,255','255,107,213','155,107,255'][i%3]});
+const MOB=innerWidth<=760;const stars=[];for(let i=0;i<(MOB?0:130);i++)stars.push({x:Math.random(),y:Math.random(),r:.4+Math.random()*1.5,tw:Math.random()*6.28,sp:.5+Math.random()*1.6});
+const ps=[];for(let i=0;i<(MOB?0:34);i++)ps.push({x:Math.random(),y:Math.random(),r:1+Math.random()*2.4,s:.0004+Math.random()*.001,c:['94,231,255','255,107,213','155,107,255'][i%3]});
 (function draw(now){ctx.clearRect(0,0,BW,BH);const tt=(now||0)*.001;
  stars.forEach(s=>{const a=.35+.65*Math.abs(Math.sin(tt*s.sp+s.tw));ctx.beginPath();ctx.arc(s.x*BW,(s.y+tt*.004)%1*BH,s.r,0,7);ctx.fillStyle=`rgba(220,235,255,${a})`;ctx.fill()});
  ps.forEach(p=>{p.y-=p.s*(1+Math.abs(vel)*.15);if(p.y<0)p.y=1});
  for(let i=0;i<ps.length;i++)for(let j=i+1;j<ps.length;j++){const a=ps[i],b=ps[j],dx=(a.x-b.x)*BW,dy=(a.y-b.y)*BH,d=dx*dx+dy*dy;
   if(d<16000){ctx.strokeStyle=`rgba(94,231,255,${.16*(1-d/16000)})`;ctx.beginPath();ctx.moveTo(a.x*BW,a.y*BH);ctx.lineTo(b.x*BW,b.y*BH);ctx.stroke()}}
  ps.forEach(p=>{ctx.beginPath();ctx.arc(p.x*BW,p.y*BH,p.r,0,7);ctx.fillStyle=`rgba(${p.c},.8)`;ctx.fill()});
- vel*=.92;if(!reduced)requestAnimationFrame(draw)})();
+ vel*=.92;if(!reduced&&!MOB)requestAnimationFrame(draw)})();
 if(!reduced&&window.gsap){
  gsap.registerPlugin(ScrollTrigger);
- const lenis=new Lenis({lerp:.085,smoothWheel:true});
+ const lenis=new Lenis({lerp:.12,smoothWheel:true});
  lenis.on('scroll',e=>{vel=e.velocity||0;ScrollTrigger.update()});
  gsap.ticker.add(t=>lenis.raf(t*1000));gsap.ticker.lagSmoothing(0);
  gsap.to('#prog',{width:'100%',ease:'none',scrollTrigger:{scrub:.3,start:0,end:'max'}});
- gsap.to('#robotwrap',{yPercent:7,xPercent:-3,scale:1.08,ease:'none',scrollTrigger:{scrub:1,start:0,end:'max'}});gsap.to('#robotlight',{yPercent:-10,xPercent:4,ease:'none',scrollTrigger:{scrub:1,start:0,end:'max'}});
- gsap.to('#bgimg',{yPercent:7,scale:1.06,ease:'none',scrollTrigger:{scrub:1,start:0,end:'max'}});
+ gsap.to('#robotwrap',{yPercent:5,scale:1.05,ease:'none',scrollTrigger:{scrub:.6,start:0,end:innerHeight*2.5}});
  const name=document.getElementById('name');name.innerHTML=[...'ENSANG'].map(c=>`<span class="ch">${c}</span>`).join('');
  gsap.from('#name .ch',{yPercent:115,rotate:6,stagger:.07,duration:1.05,ease:'power4.out',delay:.15});
  document.querySelectorAll('.tr').forEach(t=>{gsap.fromTo(t,{x:-320},{x:0,ease:'none',scrollTrigger:{scrub:.5,start:0,end:'max'}})});
@@ -230,4 +234,4 @@ if(!reduced&&window.gsap){
  document.querySelectorAll('.slide').forEach(s=>{s.style.position='static';s.style.visibility='visible'});}
 </script></body></html>
 
-<!-- frame-sequence v5 -->
+<!-- frame-sequence v6 perf -->
