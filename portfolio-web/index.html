@@ -15,7 +15,8 @@ body{font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans
 #shade{position:fixed;inset:0;z-index:0;background:radial-gradient(ellipse at 70% 20%,rgba(90,40,180,.25),transparent 55%),linear-gradient(180deg,rgba(7,8,24,.18),rgba(7,8,24,.5));pointer-events:none}
 #bg{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;opacity:.55}
 #robotwrap{position:fixed;inset:-4%;z-index:0;pointer-events:none;will-change:transform}
-#robotbg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center right}
+#robotbg{position:absolute;inset:0;width:100%;height:100%;display:block;background:url(assets/robot-frames/f01.webp) 55% top/auto 46% no-repeat}
+#frameload{position:fixed;right:16px;bottom:16px;z-index:55;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:rgba(10,12,36,.82);backdrop-filter:blur(10px);font-size:12px;font-weight:900;letter-spacing:.12em;color:var(--cyan);transition:opacity .5s}
 #robotlight{position:fixed;inset:0;z-index:0;pointer-events:none;mix-blend-mode:screen;background:radial-gradient(circle 180px at 74% 30%,rgba(94,231,255,.55),transparent 70%),radial-gradient(circle 130px at 58% 58%,rgba(255,107,213,.5),transparent 70%),radial-gradient(circle 220px at 86% 72%,rgba(155,107,255,.45),transparent 70%);animation:lightpulse 3.2s ease-in-out infinite alternate}
 @keyframes lightpulse{from{opacity:.35;transform:translate(0,0) scale(1)}to{opacity:.95;transform:translate(-2.5%,2%) scale(1.12)}}
 #robotsweep{position:fixed;inset:-20%;z-index:0;pointer-events:none;mix-blend-mode:screen;background:linear-gradient(115deg,transparent 42%,rgba(140,240,255,.22) 50%,transparent 58%);animation:sweep 6s ease-in-out infinite}
@@ -87,10 +88,10 @@ footer .big{font-size:clamp(72px,15vw,230px);font-weight:900;line-height:1;color
 .btns{margin:44px 0;display:flex;gap:14px;flex-wrap:wrap}
 .btn{background:linear-gradient(90deg,var(--vio),var(--pink));color:#fff;text-decoration:none;padding:16px 28px;border-radius:999px;font-weight:900}
 .btn.ghost{background:rgba(12,15,44,.8);border:1px solid var(--line)}
-@media(max-width:760px){#robotbg{object-position:72% center;opacity:.8}section{padding:92px 6vw}#hero .meta{max-width:100%}.slide{grid-template-columns:1fr;gap:20px;align-content:center}.slide .img{height:34svh}.slide p{font-size:17px}.row{grid-template-columns:1fr;gap:6px}header nav{display:none}#pin{padding-top:92px}.panel{padding:32px}.stat:nth-child(even){transform:none}}
+@media(max-width:760px){#robotbg{opacity:.92}section{padding:92px 6vw}#hero .meta{max-width:100%}.slide{grid-template-columns:1fr;gap:20px;align-content:center}.slide .img{height:34svh}.slide p{font-size:17px}.row{grid-template-columns:1fr;gap:6px}header nav{display:none}#pin{padding-top:92px}.panel{padding:32px}.stat:nth-child(even){transform:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
-<div id="bgimg"></div><div id="robotwrap"><video id="robotbg" autoplay muted loop playsinline preload="auto" poster="assets/ai-bg.webp"><source src="assets/ai-robot.webm" type="video/webm"></video></div><div id="robotlight"></div><div id="robotsweep"></div><div id="robotveil"></div><div id="nebula"></div><div id="shade"></div><canvas id="bg"></canvas><div id="prog"></div>
+<div id="bgimg"></div><div id="robotwrap"><canvas id="robotbg" aria-hidden="true"></canvas></div><div id="frameload">AI LOADING 0%</div><div id="robotlight"></div><div id="robotsweep"></div><div id="robotveil"></div><div id="nebula"></div><div id="shade"></div><canvas id="bg"></canvas><div id="prog"></div>
 <header><div>ENSANG</div><nav><a href="#work">실무</a><a href="#proj">프로젝트</a><a href="#verify">검증</a><a href="https://github.com/Yes-000">GitHub</a></nav></header>
 <main>
 <section id="hero">
@@ -151,6 +152,35 @@ footer .big{font-size:clamp(72px,15vw,230px);font-weight:900;line-height:1;color
 <script src="assets/vendor/lenis.min.js"></script>
 <script>
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Frame-sequence background: scroll position selects the robot frame (no video).
+(function(){const cv=document.getElementById('robotbg'),cx=cv.getContext('2d'),load=document.getElementById('frameload');
+const N=37,imgs=new Array(N),loaded=new Array(N).fill(false);let done=0,cur=0,target=0,shown=-1;
+function resize(){const d=Math.min(devicePixelRatio||1,1.5);cv.width=Math.round(innerWidth*d);cv.height=Math.round(innerHeight*d);shown=-1;draw(true)}
+function nearest(i){if(loaded[i])return i;for(let d=1;d<N;d++){if(i-d>=0&&loaded[i-d])return i-d;if(i+d<N&&loaded[i+d])return i+d}return -1}
+function draw(force){const want=Math.round(cur*(N-1)),i=nearest(want);if(i<0||(i===shown&&!force))return;shown=i;const im=imgs[i];
+ const cw=cv.width,ch=cv.height,ca=cw/ch,ia=im.naturalWidth/im.naturalHeight;
+ if(ca<1){ // portrait: blurred cover fill + sharp wide framing so face AND hand stay visible
+  cx.save();cx.filter='blur(28px) brightness(.55)';const bs=Math.max(cw/im.naturalWidth,ch/im.naturalHeight)*1.15;
+  cx.drawImage(im,(cw-im.naturalWidth*bs)/2,(ch-im.naturalHeight*bs)/2,im.naturalWidth*bs,im.naturalHeight*bs);cx.restore();
+  const sc=cw/(im.naturalWidth*.68),dw=im.naturalWidth*sc,dh=im.naturalHeight*sc,dx=cw*.52-im.naturalWidth*.55*sc;
+  cx.drawImage(im,dx,0,dw,dh);
+  const g=cx.createLinearGradient(0,dh*.55,0,dh);g.addColorStop(0,'rgba(7,8,24,0)');g.addColorStop(1,'rgba(7,8,24,.92)');
+  cx.fillStyle=g;cx.fillRect(0,dh*.55,cw,dh*.45);return}
+ let sw,sh,sx,sy;
+ if(ia>ca){sh=im.naturalHeight;sw=sh*ca;sx=Math.max(0,Math.min(im.naturalWidth-sw,im.naturalWidth*.62-sw/2));sy=0}
+ else{sw=im.naturalWidth;sh=sw/ca;sx=0;sy=Math.max(0,(im.naturalHeight-sh)/2)}
+ cx.drawImage(im,sx,sy,sw,sh,0,0,cw,ch)}
+for(let i=0;i<N;i++){const im=new Image();im.decoding='async';
+ im.onload=()=>{loaded[i]=true;done++;load.textContent='AI LOADING '+Math.round(done/N*100)+'%';
+  if(i===0)draw(true); if(done===N){load.style.opacity='0';setTimeout(()=>load.remove(),600)}};
+ im.onerror=()=>{done++;if(done===N)load.remove()};
+ im.src='assets/robot-frames/f'+String(i+1).padStart(2,'0')+'.webp?v=1';imgs[i]=im}
+function progress(){target=Math.min(1,Math.max(0,scrollY/(innerHeight*2.5)))}
+addEventListener('scroll',progress,{passive:true});addEventListener('resize',()=>{resize();progress()});resize();progress();
+if(reduced){cur=0;return}
+(function tick(){cur+=(target-cur)*.14;if(Math.abs(target-cur)<.0005)cur=target;draw(false);requestAnimationFrame(tick)})();
+})();
+
 document.querySelectorAll('.tr').forEach(t=>{const s='<span>ENSANG</span><span class="dot">●</span><span>AI BUILD</span><span class="dot">●</span><span>VERIFY</span><span class="dot">●</span><span>SHIP</span><span class="dot">●</span>';t.innerHTML=s.repeat(6)});
 // neon circuit particles + connecting lines
 const cv=document.getElementById('bg'),ctx=cv.getContext('2d');let BW,BH,vel=0;
@@ -199,3 +229,5 @@ if(!reduced&&window.gsap){
  document.querySelectorAll('[data-n]').forEach(el=>el.textContent=el.dataset.n);
  document.querySelectorAll('.slide').forEach(s=>{s.style.position='static';s.style.visibility='visible'});}
 </script></body></html>
+
+<!-- frame-sequence v5 -->
