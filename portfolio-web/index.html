@@ -12,30 +12,11 @@ body{font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans
  repeating-linear-gradient(90deg,rgba(94,231,255,.055) 0 1px,transparent 1px 72px),
  linear-gradient(160deg,#0a0d2e,#070818 45%,#160a33)}
 #nebula{position:fixed;inset:-10%;z-index:0;pointer-events:none;background:radial-gradient(ellipse 55% 40% at 18% 22%,rgba(120,60,255,.5),transparent 70%),radial-gradient(ellipse 50% 38% at 84% 30%,rgba(255,70,200,.38),transparent 70%),radial-gradient(ellipse 60% 45% at 55% 88%,rgba(40,180,255,.4),transparent 70%);filter:blur(30px);mix-blend-mode:screen}
-#shade{position:fixed;inset:0;z-index:0;background:radial-gradient(ellipse at 70% 20%,rgba(90,40,180,.25),transparent 55%),linear-gradient(180deg,rgba(7,8,24,.55),rgba(7,8,24,.82));pointer-events:none}
-#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
-#ai{position:fixed;right:1.5vw;bottom:2vh;width:min(250px,36vw);z-index:3;pointer-events:none;will-change:transform;filter:drop-shadow(0 0 26px rgba(94,231,255,.45)) drop-shadow(0 18px 34px rgba(0,0,0,.55))}
-#ai svg{width:100%;height:auto;display:block;overflow:visible}
-#ai .bob{animation:bob 3.2s ease-in-out infinite}
-#ai .head{transform-box:fill-box;transform-origin:50% 88%;animation:tilt 4.4s ease-in-out infinite}
-#ai .armL{transform-box:fill-box;transform-origin:88% 8%}
-#ai .armR{transform-box:fill-box;transform-origin:12% 8%}
-#ai .waveL{transform-box:fill-box;transform-origin:88% 8%;animation:waveL 2.6s ease-in-out infinite}
-#ai .waveR{transform-box:fill-box;transform-origin:12% 8%;animation:waveR 3.4s ease-in-out infinite}
-#ai .foreL{transform-box:fill-box;transform-origin:50% 4%;animation:fore 2.6s ease-in-out infinite}
-#ai .foreR{transform-box:fill-box;transform-origin:50% 4%;animation:fore 3.4s ease-in-out infinite reverse}
-#ai .eye{transform-box:fill-box;transform-origin:center;animation:blink 4.8s infinite}
-#ai .core{animation:pulse 2.2s ease-in-out infinite}
-#ai .ant{animation:pulse 1.6s ease-in-out infinite}
-#ai .ring{transform-box:fill-box;transform-origin:center;animation:spin 14s linear infinite}
-@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
-@keyframes tilt{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(5deg)}}
-@keyframes waveL{0%,100%{transform:rotate(14deg)}50%{transform:rotate(-38deg)}}
-@keyframes waveR{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(30deg)}}
-@keyframes fore{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(22deg)}}
-@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.12)}}
-@keyframes pulse{0%,100%{opacity:.55}50%{opacity:1}}
-@keyframes spin{to{transform:rotate(360deg)}}
+#shade{position:fixed;inset:0;z-index:0;background:radial-gradient(ellipse at 70% 20%,rgba(90,40,180,.25),transparent 55%),linear-gradient(180deg,rgba(7,8,24,.18),rgba(7,8,24,.5));pointer-events:none}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;opacity:.55}
+#robotbg{position:fixed;inset:-6%;z-index:0;pointer-events:none;background:url(assets/ai-bg.webp) center right/cover no-repeat;opacity:1;will-change:transform;animation:robotdrift 18s ease-in-out infinite alternate}
+@keyframes robotdrift{from{transform:scale(1.04) translate(0,0)}to{transform:scale(1.12) translate(-1.6%,1.2%)}}
+#robotveil{position:fixed;inset:0;z-index:0;pointer-events:none;background:linear-gradient(90deg,rgba(7,8,24,.82) 0%,rgba(7,8,24,.45) 42%,rgba(7,8,24,.05) 72%,rgba(7,8,24,.12) 100%),linear-gradient(180deg,rgba(7,8,24,.08),rgba(7,8,24,.45))}
 main,header,footer{position:relative;z-index:2}
 header{position:fixed;top:14px;left:14px;right:14px;z-index:50;display:flex;justify-content:space-between;align-items:center;padding:12px 20px;background:rgba(10,12,36,.72);backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:999px;font-weight:900;letter-spacing:.14em}
 header a{color:var(--ink);text-decoration:none;margin-left:20px;font-size:13px}
@@ -102,67 +83,10 @@ footer .big{font-size:clamp(72px,15vw,230px);font-weight:900;line-height:1;color
 .btns{margin:44px 0;display:flex;gap:14px;flex-wrap:wrap}
 .btn{background:linear-gradient(90deg,var(--vio),var(--pink));color:#fff;text-decoration:none;padding:16px 28px;border-radius:999px;font-weight:900}
 .btn.ghost{background:rgba(12,15,44,.8);border:1px solid var(--line)}
-@media(max-width:760px){section{padding:92px 6vw}#hero .meta{max-width:100%}.slide{grid-template-columns:1fr;gap:20px;align-content:center}.slide .img{height:34svh}.slide p{font-size:17px}.row{grid-template-columns:1fr;gap:6px}header nav{display:none}#pin{padding-top:92px}#ai{width:132px;right:2vw;bottom:2vh}.panel{padding:32px}.stat:nth-child(even){transform:none}}
+@media(max-width:760px){#robotbg{background-position:72% center;opacity:.75}section{padding:92px 6vw}#hero .meta{max-width:100%}.slide{grid-template-columns:1fr;gap:20px;align-content:center}.slide .img{height:34svh}.slide p{font-size:17px}.row{grid-template-columns:1fr;gap:6px}header nav{display:none}#pin{padding-top:92px}.panel{padding:32px}.stat:nth-child(even){transform:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
-<div id="bgimg"></div><div id="nebula"></div><div id="shade"></div><canvas id="bg"></canvas><div id="prog"></div>
-<div id="ai" aria-hidden="true"><svg viewBox="0 0 300 370" role="img" aria-label="인공지능 로봇">
-<defs>
-<linearGradient id="shell" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9f6ff"/><stop offset=".45" stop-color="#7fb7ff"/><stop offset="1" stop-color="#7a5cff"/></linearGradient>
-<linearGradient id="shell2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a2f6e"/><stop offset="1" stop-color="#141038"/></linearGradient>
-<radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#bffbff"/><stop offset=".55" stop-color="#5ee7ff"/><stop offset="1" stop-color="#5ee7ff" stop-opacity="0"/></radialGradient>
-</defs>
-<ellipse cx="150" cy="344" rx="82" ry="15" fill="rgba(94,231,255,.18)"/>
-<circle class="ring" cx="150" cy="196" r="132" fill="none" stroke="rgba(255,107,213,.45)" stroke-width="2" stroke-dasharray="4 14"/>
-<g class="bob">
- <!-- left arm (viewer left): shoulder -> upper -> elbow -> forearm -> hand -->
- <g class="armL"><g class="waveL">
-   <path d="M96 196 L58 238" stroke="url(#shell)" stroke-width="26" stroke-linecap="round"/>
-   <circle cx="96" cy="196" r="17" fill="#1b1f52" stroke="#5ee7ff" stroke-width="3"/>
-   <g class="foreL">
-     <path d="M58 238 L40 288" stroke="url(#shell)" stroke-width="21" stroke-linecap="round"/>
-     <circle cx="58" cy="238" r="13" fill="#1b1f52" stroke="#ff6bd5" stroke-width="3"/>
-     <circle cx="40" cy="292" r="14" fill="url(#shell)"/>
-     <path d="M30 302 l-6 14 M42 305 l0 16 M54 301 l7 13" stroke="#9be9ff" stroke-width="6" stroke-linecap="round"/>
-   </g>
- </g></g>
- <!-- right arm -->
- <g class="armR"><g class="waveR">
-   <path d="M204 196 L244 232" stroke="url(#shell)" stroke-width="26" stroke-linecap="round"/>
-   <circle cx="204" cy="196" r="17" fill="#1b1f52" stroke="#5ee7ff" stroke-width="3"/>
-   <g class="foreR">
-     <path d="M244 232 L268 178" stroke="url(#shell)" stroke-width="21" stroke-linecap="round"/>
-     <circle cx="244" cy="232" r="13" fill="#1b1f52" stroke="#ff6bd5" stroke-width="3"/>
-     <circle cx="270" cy="172" r="14" fill="url(#shell)"/>
-     <path d="M258 160 l-8-13 M271 158 l1-16 M283 162 l9-12" stroke="#9be9ff" stroke-width="6" stroke-linecap="round"/>
-   </g>
- </g></g>
- <!-- torso -->
- <path d="M104 178 Q150 160 196 178 L206 272 Q150 296 94 272 Z" fill="url(#shell2)" stroke="#5ee7ff" stroke-width="3"/>
- <path d="M112 206 h34 v22 h26 M188 206 h-26 v30 h-20 M122 258 h24 v-18" fill="none" stroke="rgba(94,231,255,.75)" stroke-width="3" stroke-linecap="round"/>
- <circle cx="112" cy="206" r="4" fill="#ff6bd5"/><circle cx="188" cy="206" r="4" fill="#5ee7ff"/><circle cx="122" cy="258" r="4" fill="#ff6bd5"/>
- <circle class="core" cx="150" cy="232" r="26" fill="url(#glow)"/>
- <circle cx="150" cy="232" r="13" fill="#eafcff" stroke="#5ee7ff" stroke-width="3"/>
- <!-- neck + head -->
- <rect x="136" y="152" width="28" height="24" rx="7" fill="#1b1f52" stroke="#5ee7ff" stroke-width="2"/>
- <g class="head">
-   <path d="M150 34 v-18" stroke="#9be9ff" stroke-width="5" stroke-linecap="round"/>
-   <circle class="ant" cx="150" cy="12" r="9" fill="url(#glow)"/><circle cx="150" cy="12" r="4.5" fill="#fff"/>
-   <rect x="72" y="84" width="16" height="44" rx="8" fill="url(#shell)"/>
-   <rect x="212" y="84" width="16" height="44" rx="8" fill="url(#shell)"/>
-   <path d="M84 58 Q150 22 216 58 Q228 118 198 150 Q150 172 102 150 Q72 118 84 58Z" fill="url(#shell)" stroke="#bffbff" stroke-width="2.5"/>
-   <path d="M102 52 h30 v18 h24 M198 52 h-24 v26 h-18 M96 128 h22 v16" fill="none" stroke="rgba(20,30,110,.55)" stroke-width="3" stroke-linecap="round"/>
-   <circle cx="102" cy="52" r="4" fill="#ff6bd5"/><circle cx="198" cy="52" r="4" fill="#123"/>
-   <path d="M94 92 Q150 66 206 92 Q200 140 150 152 Q100 140 94 92Z" fill="#0a0d2e"/>
-   <ellipse class="eye" cx="124" cy="106" rx="11" ry="14" fill="#5ee7ff"/>
-   <ellipse class="eye" cx="176" cy="106" rx="11" ry="14" fill="#ff6bd5"/>
-   <circle cx="127" cy="101" r="3.5" fill="#fff"/><circle cx="179" cy="101" r="3.5" fill="#fff"/>
-   <path d="M132 132 Q150 142 168 132" fill="none" stroke="#9be9ff" stroke-width="4" stroke-linecap="round"/>
- </g>
- <!-- hover base -->
- <path d="M112 292 Q150 308 188 292 L176 322 Q150 334 124 322Z" fill="url(#shell)"/>
- <ellipse class="core" cx="150" cy="330" rx="34" ry="8" fill="url(#glow)"/>
-</g></svg></div>
+<div id="bgimg"></div><div id="robotbg"></div><div id="robotveil"></div><div id="nebula"></div><div id="shade"></div><canvas id="bg"></canvas><div id="prog"></div>
 <header><div>ENSANG</div><nav><a href="#work">실무</a><a href="#proj">프로젝트</a><a href="#verify">검증</a><a href="https://github.com/Yes-000">GitHub</a></nav></header>
 <main>
 <section id="hero">
@@ -242,18 +166,8 @@ if(!reduced&&window.gsap){
  lenis.on('scroll',e=>{vel=e.velocity||0;ScrollTrigger.update()});
  gsap.ticker.add(t=>lenis.raf(t*1000));gsap.ticker.lagSmoothing(0);
  gsap.to('#prog',{width:'100%',ease:'none',scrollTrigger:{scrub:.3,start:0,end:'max'}});
+ gsap.to('#robotbg',{yPercent:6,xPercent:-2,ease:'none',scrollTrigger:{scrub:1.4,start:0,end:'max'}});
  gsap.to('#bgimg',{yPercent:7,scale:1.06,ease:'none',scrollTrigger:{scrub:1,start:0,end:'max'}});
- // AI character travels dynamically across whole page
- gsap.timeline({scrollTrigger:{scrub:1.2,start:0,end:'max'}})
-  .to('#ai',{x:()=>-innerWidth*.62,y:()=>-innerHeight*.55,rotate:-14,scale:1.25,ease:'none'})
-  .to('#ai',{x:()=>-innerWidth*.1,y:()=>-innerHeight*.08,rotate:10,scale:.8,ease:'none'})
-  .to('#ai',{x:()=>-innerWidth*.7,y:()=>-innerHeight*.6,rotate:-8,scale:1.15,ease:'none'})
-  .to('#ai',{x:0,y:0,rotate:0,scale:1,ease:'none'});
- gsap.timeline({scrollTrigger:{scrub:1,start:0,end:'max'}})
-  .to('#ai .armL',{rotate:-46,ease:'none'},0).to('#ai .armR',{rotate:52,ease:'none'},0)
-  .to('#ai .armL',{rotate:28,ease:'none'},1).to('#ai .armR',{rotate:-34,ease:'none'},1)
-  .to('#ai .armL',{rotate:-58,ease:'none'},2).to('#ai .armR',{rotate:64,ease:'none'},2)
-  .to('#ai .armL',{rotate:0,ease:'none'},3).to('#ai .armR',{rotate:0,ease:'none'},3);
  const name=document.getElementById('name');name.innerHTML=[...'ENSANG'].map(c=>`<span class="ch">${c}</span>`).join('');
  gsap.from('#name .ch',{yPercent:115,rotate:6,stagger:.07,duration:1.05,ease:'power4.out',delay:.15});
  document.querySelectorAll('.tr').forEach(t=>{gsap.fromTo(t,{x:-320},{x:0,ease:'none',scrollTrigger:{scrub:.5,start:0,end:'max'}})});
