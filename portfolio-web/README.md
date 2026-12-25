@@ -1,4 +1,4 @@
-# 유은상 EUNSANG 웹 포트폴리오
+# 유은상 ENSANG 웹 포트폴리오
 
 겹침 없는 깔끔한 레이아웃에 스크롤 연동 등장(GSAP ScrollTrigger)과
 관성 스크롤(Lenis)을 적용한 웹 포트폴리오입니다.
